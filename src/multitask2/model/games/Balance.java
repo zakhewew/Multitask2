@@ -4,6 +4,7 @@ import com.github.forax.zen.KeyboardEvent.Key;
 
 import multitask2.controller.Input;
 import multitask2.model.Game;
+import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Mini-jeu d'équilibre : le joueur incline une planche et doit empêcher une
@@ -37,13 +38,15 @@ public final class Balance implements Game {
   private double tilt;
 
   /**
-   * Crée un jeu avec la bille au centre, immobile, et une planche horizontale.
+   * Crée un jeu avec la bille au centre, avec une vitesse de 1 ou -1, 
+   * et une planche horizontale.
    */
   public Balance() {
     position = 0;
-    speed = 0;
     tilt = 0;
-    super();
+    speed = ThreadLocalRandom.current().nextBoolean() ? 1 : -1;
+    
+    super(); 
   }
 
   /**
