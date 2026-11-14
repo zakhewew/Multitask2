@@ -1,0 +1,21 @@
+# Fichiers compilés et exécutables générés
+bin/
+out/
+*.class
+Multitask2.jar
+*.zip
+
+# Eclipse
+.metadata/
+.settings/
+.recommenders/
+.loadpath
+*.tmp
+*.bak
+*.swp
+
+# Système d'exploitation (Linux / Windows / macOS)
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
