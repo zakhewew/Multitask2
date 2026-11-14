@@ -28,9 +28,16 @@ public final class Avoid implements Game {
   public static final int ROWS = 5;
 
   /** Vitesse de déplacement initiale d'un missile, en unités par seconde. */
-  private static final double BASE_MISSILE_SPEED = 32;
+  private static final double BASE_MISSILE_SPEED = WIDTH / 5;
+  /** Vitesse de déplacement maximale qu'un missile peut atteindre, en unités par seconde. */
+  private static final double MAX_MISSILE_SPEED = WIDTH / 2;
   /** Intervalle initial entre deux apparitions de missiles, en secondes. */
-  private static final double BASE_SPAWN_INTERVAL = 1.5;
+  private static final double BASE_SPAWN_INTERVAL = 2;
+  /** Intervalle maximal entre deux apparitions de missiles, en secondes. */
+  private static final double MIN_SPAWN_INTERVAL = 0.50;
+  
+  /** Difficulté Maximale autorisé. */
+  private static final double MAX_DIFFICULTY = 10;
 
   /**
    * Missile se déplaçant horizontalement sur une rangée fixe.
@@ -108,17 +115,31 @@ public final class Avoid implements Game {
       row = Game.withinBounds(row + dir, 0, ROWS - 1);
     }
   }
+  
+  /**
+   * Calcule une interpolation linéaire entre une valeur initiale et une valeur
+   * cible en fonction de la difficulté courante, plafonnée à {@link #MAX_DIFFICULTY}.
+   *
+   * @param start      valeur de départ lorsque la difficulté est nulle
+   * @param end        valeur finale atteinte à difficulté maximale
+   * @param difficulty niveau de difficulté global
+   * @return valeur interpolée comprise entre {@code start} et {@code end}
+   */
+  private double interpolate(double start, double end, double difficulty) {
+	  return start + Math.min(1.0, difficulty / MAX_DIFFICULTY) * (end - start);
+  }
 
   /**
    * Diminue le compte à rebours et fait apparaître un missile sur une rangée
-   * aléatoire lorsque celui-ci devient strictement négatif. L'intervalle diminue
-   * avec la difficulté, sans passer sous 0,45 seconde.
+   * aléatoire lorsque celui-ci devient strictement négatif. L'intervalle
+   * d'apparition diminue progressivement de {@link #BASE_SPAWN_INTERVAL} jusqu'à
+   * {@link #MIN_SPAWN_INTERVAL}.
    *
    * @param dt         durée du pas de simulation, en secondes
    * @param difficulty niveau de difficulté global
-   */
+   */	
   private void spawnMissiles(double dt, double difficulty) {
-    var spawnInterval = Math.max(0.45, BASE_SPAWN_INTERVAL - difficulty * 0.15);
+    var spawnInterval = interpolate(BASE_SPAWN_INTERVAL, MIN_SPAWN_INTERVAL, difficulty);
     spawnTimer -= dt;
     if (spawnTimer < 0) {
       missiles.add(new Missile(0.0, random.nextInt(ROWS)));
@@ -127,14 +148,15 @@ public final class Avoid implements Game {
   }
 
   /**
-   * Déplace chaque missile vers la droite à la vitesse déterminée par la
+   * Déplace chaque missile vers la droite à une vitesse interpolée entre
+   * {@link #BASE_MISSILE_SPEED} et {@link #MAX_MISSILE_SPEED} selon la
    * difficulté.
    *
    * @param dt         durée du pas de simulation, en secondes
    * @param difficulty niveau de difficulté global
    */
   private void moveMissiles(double dt, double difficulty) {
-    var missileSpeed = BASE_MISSILE_SPEED + difficulty * 10;
+    var missileSpeed = interpolate(BASE_MISSILE_SPEED, MAX_MISSILE_SPEED, difficulty);
     missiles.replaceAll(m -> m.moveRight(dt * missileSpeed));
   }
 
