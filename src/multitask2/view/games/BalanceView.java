@@ -16,6 +16,11 @@ public final class BalanceView implements GameView {
 
   /** État de jeu lu pour produire le dessin. */
   private final Balance balance;
+  
+  /** Épaisseur de la planche. */
+  private static final int PLANK_THICKNESS = 12;
+  /** Diamètre de la bille. */
+  private static final int BALL_DIAMETER = 24;
 
   /**
    * Crée une vue associée au mini-jeu fourni.
@@ -44,7 +49,7 @@ public final class BalanceView implements GameView {
 
     var centerX = area.x + area.width / 2;
     var centerY = area.y + area.height / 2;
-    var halfPlank = area.width / 2 - 15;
+    var halfPlank = area.width / 4;
 
     var tiltRad = Math.toRadians(balance.tilt());
     var dx = (int) (halfPlank * Math.cos(tiltRad));
@@ -55,15 +60,17 @@ public final class BalanceView implements GameView {
     var rightX = centerX + dx;
     var rightY = centerY + dy;
 
-    graphics.setColor(new Color(180, 140, 90));
-    graphics.setStroke(new BasicStroke(6));
+    graphics.setColor(Color.PINK);
+    graphics.setStroke(new BasicStroke(PLANK_THICKNESS, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER));
     graphics.drawLine(leftX, leftY, rightX, rightY);
 
+    var radius = BALL_DIAMETER / 2;
+    var offset = radius + PLANK_THICKNESS / 2.0;
     var t = balance.position() / Balance.TRACK_HALF_LENGTH + 1;
-    var ballX = (int) (leftX + t * dx);
-    var ballY = (int) (leftY + t * dy);
-
+    var ballX = (int) (leftX + t * dx + offset * Math.sin(tiltRad));
+    var ballY = (int) (leftY + t * dy - offset * Math.cos(tiltRad));
+    
     graphics.setColor(Color.WHITE);
-    graphics.fillOval(ballX - 7, ballY - 15, 14, 14);
+    graphics.fillOval(ballX - radius, ballY - radius, BALL_DIAMETER, BALL_DIAMETER);
   }
 }
