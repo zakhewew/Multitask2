@@ -30,13 +30,13 @@ public final class Avoid implements Game {
   /** Vitesse de déplacement initiale d'un missile, en unités par seconde. */
   private static final double BASE_MISSILE_SPEED = WIDTH / 5;
   /** Vitesse de déplacement maximale qu'un missile peut atteindre, en unités par seconde. */
-  private static final double MAX_MISSILE_SPEED = WIDTH / 2;
+  private static final double MAX_MISSILE_SPEED = WIDTH / 1;
   /** Intervalle initial entre deux apparitions de missiles, en secondes. */
   private static final double BASE_SPAWN_INTERVAL = 2;
   /** Intervalle minimal entre deux apparitions de missiles, en secondes. */
   private static final double MIN_SPAWN_INTERVAL = 0.50;
   
-  /** Difficulté Maximale autorisé. */
+  /** Difficulté maximale autorisée. */
   private static final double MAX_DIFFICULTY = 10;
 
   /**
@@ -46,6 +46,12 @@ public final class Avoid implements Game {
    * @param row indice de la rangée occupée par le missile
    */
   public record Missile(double x, int row) {
+  	
+  	public Missile{
+  		if(x < 0 || (0 <= row && row <= ROWS - 1)) {
+  			throw new IllegalArgumentException("Illegal Missile");
+  		}
+  	}
 
     /**
      * Crée un missile déplacé horizontalement, en conservant sa rangée.
@@ -156,7 +162,7 @@ public final class Avoid implements Game {
    * @param difficulty niveau de difficulté global
    */
   private void moveMissiles(double dt, double difficulty) {
-    var missileSpeed = interpolate(BASE_MISSILE_SPEED, MAX_MISSILE_SPEED, difficulty);
+    var missileSpeed = interpolate(BASE_MISSILE_SPEED, MAX_MISSILE_SPEED, difficulty) + Math.random();
     missiles.replaceAll(m -> m.moveRight(dt * missileSpeed));
   }
 

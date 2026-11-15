@@ -64,6 +64,6 @@ public final class BalanceView implements GameView {
     var ballY = (int) (leftY + t * dy);
 
     graphics.setColor(Color.WHITE);
-    graphics.fillOval(ballX - 7, ballY - 15, 14, 14);
+    graphics.fillOval(ballX - 10, ballY - 32, 30, 30);
   }
 }
