@@ -33,7 +33,7 @@ public final class Avoid implements Game {
   private static final double MAX_MISSILE_SPEED = WIDTH / 2;
   /** Intervalle initial entre deux apparitions de missiles, en secondes. */
   private static final double BASE_SPAWN_INTERVAL = 2;
-  /** Intervalle maximal entre deux apparitions de missiles, en secondes. */
+  /** Intervalle minimal entre deux apparitions de missiles, en secondes. */
   private static final double MIN_SPAWN_INTERVAL = 0.50;
   
   /** Difficulté Maximale autorisé. */
