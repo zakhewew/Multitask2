@@ -25,13 +25,13 @@ public final class Balance implements Game {
 
   /** Vitesse à laquelle le poids de la bille fait pencher la planche, 
    * en degrés par seconde. */
-  public static final double WEIGHT_TILT_SPEED_DEG_PER_SEC = 5;
+  public static final double WEIGHT_TILT_SPEED_DEG_PER_SEC = 8.5;
   /** Vitesse de variation de l'inclinaison, en degrés par seconde. */
-  private static final double TILT_SPEED_DEG_PER_SEC = 30;
+  private static final double TILT_SPEED_DEG_PER_SEC = 55;
   /** Accélération gravitationnelle de base utilisée par la simulation. */
   private static final double GRAVITY = 55;
   /** Coefficient de réduction de la vitesse appliqué à chaque mise à jour. */
-  private static final double FRICTION = 0.995;
+  private static final double FRICTION = 0.985; 
 
   /** Position longitudinale de la bille sur la piste, centrée en zéro. */
   private double position;
@@ -47,7 +47,7 @@ public final class Balance implements Game {
   public Balance() {
     position = 0;
     tilt = 0;
-    speed = ThreadLocalRandom.current().nextBoolean() ? 0.5 : -0.5;
+    speed = ThreadLocalRandom.current().nextBoolean() ? 1 : -1;
     
     super(); 
   }
