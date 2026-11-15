@@ -29,7 +29,7 @@ public final class Balance implements Game {
   /** Vitesse de variation de l'inclinaison, en degrés par seconde. */
   private static final double TILT_SPEED_DEG_PER_SEC = 30;
   /** Accélération gravitationnelle de base utilisée par la simulation. */
-  private static final double GRAVITY = 25;
+  private static final double GRAVITY = 55;
   /** Coefficient de réduction de la vitesse appliqué à chaque mise à jour. */
   private static final double FRICTION = 0.995;
 
@@ -47,7 +47,7 @@ public final class Balance implements Game {
   public Balance() {
     position = 0;
     tilt = 0;
-    speed = ThreadLocalRandom.current().nextBoolean() ? 1 : -1;
+    speed = ThreadLocalRandom.current().nextBoolean() ? 0.5 : -0.5;
     
     super(); 
   }
