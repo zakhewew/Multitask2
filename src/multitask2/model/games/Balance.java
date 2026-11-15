@@ -31,7 +31,7 @@ public final class Balance implements Game {
   /** Accélération gravitationnelle de base utilisée par la simulation. */
   private static final double GRAVITY = 55;
   /** Coefficient de réduction de la vitesse appliqué à chaque mise à jour. */
-  private static final double FRICTION = 0.985; 
+  private static final double FRICTION = 0.980; 
 
   /** Position longitudinale de la bille sur la piste, centrée en zéro. */
   private double position;
