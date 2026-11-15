@@ -47,8 +47,8 @@ public final class Avoid implements Game {
    */
   public record Missile(double x, int row) {
   	
-  	public Missile{
-  		if(x < 0 || (0 <= row && row <= ROWS - 1)) {
+  	public Missile {
+  		if(x < 0 || !(row >= 0 && row <= ROWS - 1)) {
   			throw new IllegalArgumentException("Illegal Missile");
   		}
   	}
