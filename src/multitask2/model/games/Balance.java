@@ -23,10 +23,13 @@ public final class Balance implements Game {
   /** Valeur absolue maximale de l'inclinaison de la planche, en degrés. */
   public static final double MAX_TILT_DEGREES = 35;
 
+  /** Vitesse à laquelle le poids de la bille fait pencher la planche, 
+   * en degrés par seconde. */
+  public static final double WEIGHT_TILT_SPEED_DEG_PER_SEC = 5;
   /** Vitesse de variation de l'inclinaison, en degrés par seconde. */
-  private static final double TILT_SPEED_DEG_PER_SEC = 90;
+  private static final double TILT_SPEED_DEG_PER_SEC = 30;
   /** Accélération gravitationnelle de base utilisée par la simulation. */
-  private static final double GRAVITY = 55;
+  private static final double GRAVITY = 25;
   /** Coefficient de réduction de la vitesse appliqué à chaque mise à jour. */
   private static final double FRICTION = 0.995;
 
@@ -95,6 +98,7 @@ public final class Balance implements Game {
    * @param difficulty niveau de difficulté global
    */
   private void positionAndSpeed(double dt, double difficulty) {
+  	tilt += (position / TRACK_HALF_LENGTH) * WEIGHT_TILT_SPEED_DEG_PER_SEC * dt;
     var acceleration = GRAVITY * Math.sin(Math.toRadians(tilt)) * (1 + difficulty / 4);
     speed += acceleration * dt;
     speed *= FRICTION;
