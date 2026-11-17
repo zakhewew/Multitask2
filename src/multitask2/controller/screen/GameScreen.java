@@ -1,0 +1,118 @@
+package multitask2.controller.screen;
+
+import java.util.Objects;
+import java.util.function.Function;
+
+import com.github.forax.zen.ApplicationContext;
+
+import multitask2.controller.Controller;
+import multitask2.controller.Input;
+import multitask2.model.Game;
+import multitask2.model.Model;
+import multitask2.model.games.Avoid;
+import multitask2.model.games.Balance;
+import multitask2.view.GeneralView;
+import multitask2.view.View;
+import multitask2.view.Viewers;
+import multitask2.view.games.AvoidView;
+import multitask2.view.games.BalanceView;
+import multitask2.view.games.GameView;
+
+/**
+ * Écran représentant une partie en cours : coordonne la mise à jour du modèle
+ * des mini-jeux et le rendu de la vue générale associée.
+ */
+public final class GameScreen implements Screen {
+	
+	/** Modèle contenant l'état des mini-jeux de la partie. */
+	private final Model model;
+	
+	/** Vue générale chargée d'afficher l'état courant du modèle. */
+	private final View view;
+	
+	/** Contexte graphique utilisé pour créer la vue et les écrans suivants. */
+	private final ApplicationContext context;
+	
+	/**
+   * Crée un écran de jeu associant un modèle, une vue et un contexte graphique.
+   *
+   * @param model   modèle de la partie à faire évoluer
+   * @param view    vue chargée du rendu de la partie
+   * @param context contexte graphique de l'application
+   * @throws NullPointerException si l'un des arguments est {@code null}
+   */
+	public GameScreen(Model model, View view, ApplicationContext context) {
+		
+		this.model = Objects.requireNonNull(model);
+		this.view = Objects.requireNonNull(view);
+		this.context = Objects.requireNonNull(context);
+		
+	
+	}
+	
+	
+	/**
+   * {@inheritDoc}
+   *
+   * @throws NullPointerException     si {@code input} est {@code null}
+   * @throws IllegalArgumentException si {@code dt} est strictement négatif
+   */
+	@Override
+	public Screen update(double dt, Input input) {
+		Objects.requireNonNull(input);
+		if(dt < 0) throw new IllegalArgumentException("Illegal time");
+		
+		if(model.update(dt, input)) {
+			return this;
+		}
+		
+		return null;
+	}
+	
+	
+	@Override
+	public void render() {
+			view.render(model);
+	}
+	
+	/**
+   * Construit et initialise une nouvelle partie prête à être lancée avec les
+   * mini-jeux configurés et leurs vues associées.
+   *
+   * @param context contexte graphique fourni par la bibliothèque Zen
+   * @return une nouvelle instance de {@link GameScreen}
+   * @throws NullPointerException si {@code context} est {@code null}
+   */
+	public static GameScreen create(ApplicationContext context) {
+		Objects.requireNonNull(context);
+		
+		var model = new Model();
+    var viewers = new Viewers();
+    addGame(model, viewers, new Balance(), 0, BalanceView::new);
+    addGame(model, viewers, new Avoid(), 5, AvoidView::new);
+
+    var view = new GeneralView(context, viewers);
+
+    return new GameScreen(model, view, context);
+  }
+	
+	/**
+   * Enregistre un mini-jeu dans le modèle et associe à cette instance sa vue
+   * graphique.
+   *
+   * @param <G>     type concret du mini-jeu
+   * @param model   modèle auquel ajouter le mini-jeu
+   * @param viewers registre dans lequel enregistrer sa vue
+   * @param game    instance du mini-jeu à enregistrer
+   * @param time    temps, en secondes depuis le début de la partie, auquel
+   *                activer le mini-jeu
+   * @param factory fonction construisant une vue à partir de l'instance du
+   *                mini-jeu
+   */
+  private static <G extends Game> void addGame(Model model, Viewers viewers, G game, int time,
+  		Function<G, GameView> factory) {
+    model.addGame(game, time);
+    viewers.addGame(game, factory.apply(game));
+  }
+	
+}

@@ -2,6 +2,7 @@ package multitask2.controller;
 
 import java.util.HashSet;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 
 import com.github.forax.zen.KeyboardEvent.Key;
@@ -89,11 +90,11 @@ public final class Input {
   /**
    * Retourne le clic de souris survenu pendant l'image courante.
    *
-   * @return le {@link Click} enregistré durant cette image, ou {@code null} si
-   *         aucun clic n'a eu lieu
+   * @return un {@link Optional} contenant le {@link Click} enregistré durant
+   *         cette image, ou {@link Optional#empty()} si aucun clic n'a eu lieu
    */
-  public Click click() {
-  	return click;
+  public Optional<Click> click() {
+  	return Optional.ofNullable(click);
   }
 
   /**
