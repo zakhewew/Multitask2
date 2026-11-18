@@ -1,27 +1,21 @@
 package multitask2;
 
-import java.util.function.Function;
-
 import com.github.forax.zen.Application;
 import com.github.forax.zen.ApplicationContext;
+import com.github.forax.zen.KeyboardEvent.Key;
+
 import multitask2.controller.Controller;
-import multitask2.model.Game;
-import multitask2.model.Model;
-import multitask2.model.games.Balance;
-import multitask2.model.games.Avoid;
+import multitask2.controller.Input;
+import multitask2.controller.screen.Screen;
 import multitask2.view.GeneralView;
-import multitask2.view.Viewers;
-import multitask2.view.games.AvoidView;
-import multitask2.view.games.BalanceView;
-import multitask2.view.games.GameView;
+import multitask2.view.MenuView;
 
 /**
  * Point d'entrée de l'application de mini-jeux multitâches.
  *
  * <p>
- * Cette classe crée l'interface graphique, le modèle partagé par les mini-jeux
- * et le contrôleur qui orchestre les mises à jour et le rendu. Elle enregistre
- * les mini-jeux avec leur vue respective.
+ * Cette classe initialise la fenêtre graphique via Zen, instancie l'écran
+ * initial et lance la boucle du contrôleur principal.
  * </p>
  */
 public final class Main {
@@ -43,6 +37,7 @@ public final class Main {
   public static void main(String[] args) {
     Application.run(GeneralView.BACKGROUND, Main::game);
   }
+  
 
   /**
    * Construit les composants de la partie et exécute le contrôleur jusqu'à la fin
@@ -53,37 +48,28 @@ public final class Main {
    * @param context contexte graphique fourni par la bibliothèque Zen
    */
   private static void game(ApplicationContext context) {
-    var model = new Model();
-    var viewers = new Viewers();
-    addGame(model, viewers, new Balance(), 0, BalanceView::new);
-    addGame(model, viewers, new Avoid(), 5, AvoidView::new);
+   //Screen screen = GameScreen.create(context);
+  	
+  	//test des boutons (interface seulement)
+  	var view = new MenuView(context);
+  	var screen = new Screen() {
+  	  @Override
+  	  public Screen update(double dt, Input input) {
+  	    return input.isKeyJustPressed(Key.ESCAPE) ? null : this;
+  	  }
 
-    var view = new GeneralView(context, viewers);
-    var controller = new Controller(model, view, context);
-
-    try {
-      controller.run();
-    } finally {
-      context.dispose();
-    }
+  	  @Override
+  	  public void render() {
+  	    view.render();
+  	  }
+  	};
+   var controller = new Controller(screen, context);
+   try {
+  	 controller.run();
+   }
+   finally {
+  	 context.dispose();
+   }
   }
 
-  /**
-   * Enregistre un mini-jeu dans le modèle et associe à cette instance sa vue
-   * graphique.
-   *
-   * @param <G>     type concret du mini-jeu
-   * @param model   modèle auquel ajouter le mini-jeu
-   * @param viewers registre dans lequel enregistrer sa vue
-   * @param game    instance du mini-jeu à enregistrer
-   * @param time    temps, en secondes depuis le début de la partie, auquel
-   *                activer le mini-jeu
-   * @param factory fonction construisant une vue à partir de l'instance du
-   *                mini-jeu
-   */
-  private static <G extends Game> void addGame(Model model, Viewers viewers, G game, int time,
-      Function<G, GameView> factory) {
-    model.addGame(game, time);
-    viewers.addGame(game, factory.apply(game));
-  }
 }

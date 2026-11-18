@@ -1,16 +1,16 @@
 package multitask2.controller;
 
+import java.util.Objects;
+
 import com.github.forax.zen.ApplicationContext;
 import com.github.forax.zen.KeyboardEvent;
 import com.github.forax.zen.KeyboardEvent.Action;
 import com.github.forax.zen.PointerEvent;
-
-import multitask2.model.Model;
-import multitask2.view.View;
+import multitask2.controller.screen.Screen;
 
 /**
- * Contrôleur principal : collecte les événements clavier, met à jour le modèle
- * et demande le rendu de la vue à chaque itération de la boucle de jeu.
+ * Contrôleur principal : collecte les événements clavier et souris, met à jour
+ * l'écran actif et demande son rendu à chaque itération de la boucle de jeu.
  */
 public final class Controller {
 
@@ -22,10 +22,9 @@ public final class Controller {
 	 */
 	private static final double MAX_DT = 0.05;
 
-	/** Modèle contenant l'état des mini-jeux. */
-	private final Model model;
-	/** Vue chargée d'afficher l'état courant du modèle. */
-	private final View view;
+	/** Écran actuellement actif dans l'application. */
+	private Screen currentScreen;
+	
 	/** État des touches maintenues et nouvellement pressées. */
 	private final Input input;
 	/** Contexte graphique utilisé pour récupérer les événements clavier. */
@@ -34,16 +33,19 @@ public final class Controller {
 	private boolean running;
 
 	/**
-	 * Crée un contrôleur associé au modèle, à la vue et au contexte graphique
-	 * fournis.
-	 *
-	 * @param model   modèle à faire évoluer
-	 * @param view    vue à redessiner à chaque image
-	 * @param context contexte dans lequel les événements clavier sont récupérés
-	 */
-	public Controller(Model model, View view, ApplicationContext context) {
-		this.model = model;
-		this.view = view;
+   * Crée un contrôleur initialisé avec un écran de départ et un contexte
+   * graphique.
+   *
+   * @param screen  écran initial à exécuter
+   * @param context contexte dans lequel les événements sont récupérés
+   * @throws NullPointerException si {@code screen} ou {@code context} est
+   *                              {@code null}
+   */
+	public Controller(Screen screen, ApplicationContext context) {
+		Objects.requireNonNull(screen);
+		Objects.requireNonNull(context);
+		
+		this.currentScreen = screen;
 		this.context = context;
 		input = new Input();
 		running = false;
@@ -51,17 +53,17 @@ public final class Controller {
 	}
 
 	/**
-	 * Exécute la boucle principale jusqu'à ce que le modèle signale la fin de la
-	 * partie ou que l'attente entre deux images soit interrompue.
-	 *
-	 * <p>
-	 * À chaque itération, cette méthode calcule le temps écoulé depuis l'image
-	 * précédente, plafonne ce pas à {@link #MAX_DT}, traite les événements, met à
-	 * jour le modèle, avance l'état temporel de l'entrée, dessine l'image puis
-	 * attend si nécessaire pour approcher la fréquence cible définie par
-	 * {@link #TARGET_DT}.
-	 * </p>
-	 */
+   * Exécute la boucle principale jusqu'à ce que l'écran actif renvoie
+   * {@code null} ou que l'attente entre deux images soit interrompue.
+   *
+   * <p>
+   * À chaque itération, cette méthode calcule le temps écoulé depuis l'image
+   * précédente, plafonne ce pas à {@link #MAX_DT}, traite les événements, met à
+   * jour l'écran courant, avance l'état temporel de l'entrée, dessine l'image
+   * puis attend si nécessaire pour approcher la fréquence cible définie par
+   * {@link #TARGET_DT}.
+   * </p>
+   */
 	public void run() {
 		running = true;
 		var lastTime = System.nanoTime();
@@ -71,10 +73,13 @@ public final class Controller {
 			lastTime = now;
 
 			pollInput();
-			running = model.update(dt, input);
-			input.nextFrame();
-			view.render(model);
-
+			currentScreen = currentScreen.update(dt, input);
+			running = currentScreen != null;
+			if(running) {
+				input.nextFrame();
+				currentScreen.render();
+			}
+		
 			sleepUntilNextFrame(now);
 		}
 	}
