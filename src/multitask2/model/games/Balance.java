@@ -23,13 +23,18 @@ public final class Balance implements Game {
   /** Valeur absolue maximale de l'inclinaison de la planche, en degrés. */
   public static final double MAX_TILT_DEGREES = 35;
 
-  /** Vitesse à laquelle le poids de la bille fait pencher la planche, 
+  /** Vitesse initiale à laquelle le poids de la bille fait pencher la planche, 
    * en degrés par seconde. */
-  private static final double WEIGHT_TILT_SPEED_DEG_PER_SEC = 8.5;
+  private static final double BASE_WEIGHT_TILT_SPEED = 8.5;
+  /** Vitesse maximale à laquelle le poids de la bille peut faire pencher la planche, 
+   * en degrés par seconde. */
+  private static final double MAX_WEIGHT_TILT_SPEED = 20;
   /** Vitesse de variation de l'inclinaison, en degrés par seconde. */
   private static final double TILT_SPEED_DEG_PER_SEC = 55;
-  /** Accélération gravitationnelle de base utilisée par la simulation. */
-  private static final double GRAVITY = 55;
+  /** Accélération initiale gravitationnelle de base utilisée par la simulation. */
+  private static final double BASE_GRAVITY = 55;
+  /** Accélération maximale gravitationnelle de base utilisée par la simulation. */
+  private static final double MAX_GRAVITY = 140;
   /** Coefficient de réduction de la vitesse appliqué à chaque mise à jour. */
   private static final double FRICTION = 0.980; 
 
@@ -39,6 +44,9 @@ public final class Balance implements Game {
   private double speed;
   /** Inclinaison actuelle de la planche, en degrés. */
   private double tilt;
+  
+  /** Difficulté maximale autorisée. */
+  private static final double MAX_DIFFICULTY = 10;
 
   /**
    * Crée un jeu avec la bille au centre, avec une vitesse de 1 ou -1, 
@@ -90,16 +98,20 @@ public final class Balance implements Game {
   }
 
   /**
-   * Calcule l'accélération liée à l'inclinaison, puis intègre la vitesse et la
-   * position de la bille. La difficulté augmente l'accélération gravitationnelle
-   * appliquée.
+   * Applique l'effet du poids de la bille sur l'inclinaison de la planche, calcule
+   * l'accélération liée à cette inclinaison, puis intègre la vitesse et la
+   * position de la bille. La vitesse de basculement due au poids et la gravité
+   * augmentent linéairement avec la difficulté jusqu'à {@link #MAX_DIFFICULTY}.
    *
    * @param dt         durée du pas de simulation, en secondes
    * @param difficulty niveau de difficulté global
    */
   private void positionAndSpeed(double dt, double difficulty) {
-  	tilt = Game.dontExceed(tilt + (position / TRACK_HALF_LENGTH) * WEIGHT_TILT_SPEED_DEG_PER_SEC * dt, MAX_TILT_DEGREES);
-    var acceleration = GRAVITY * Math.sin(Math.toRadians(tilt)) * (1 + difficulty / 4);
+  	var weightTiltSpeed = Game.interpolate(BASE_WEIGHT_TILT_SPEED, MAX_WEIGHT_TILT_SPEED, 
+  			difficulty, MAX_DIFFICULTY);
+  	tilt = Game.dontExceed(tilt + (position / TRACK_HALF_LENGTH) * weightTiltSpeed * dt, MAX_TILT_DEGREES);
+  	var gravity = Game.interpolate(BASE_GRAVITY, MAX_GRAVITY, difficulty, MAX_DIFFICULTY);
+    var acceleration = gravity * Math.sin(Math.toRadians(tilt));
     speed += acceleration * dt;
     speed *= FRICTION;
     position += speed * dt;
