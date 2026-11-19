@@ -121,19 +121,6 @@ public final class Avoid implements Game {
       row = Game.withinBounds(row + dir, 0, ROWS - 1);
     }
   }
-  
-  /**
-   * Calcule une interpolation linéaire entre une valeur initiale et une valeur
-   * cible en fonction de la difficulté courante, plafonnée à {@link #MAX_DIFFICULTY}.
-   *
-   * @param start      valeur de départ lorsque la difficulté est nulle
-   * @param end        valeur finale atteinte à difficulté maximale
-   * @param difficulty niveau de difficulté global
-   * @return valeur interpolée comprise entre {@code start} et {@code end}
-   */
-  private double interpolate(double start, double end, double difficulty) {
-	  return start + Math.min(1.0, difficulty / MAX_DIFFICULTY) * (end - start);
-  }
 
   /**
    * Diminue le compte à rebours et fait apparaître un missile sur une rangée
@@ -145,7 +132,7 @@ public final class Avoid implements Game {
    * @param difficulty niveau de difficulté global
    */	
   private void spawnMissiles(double dt, double difficulty) {
-    var spawnInterval = interpolate(BASE_SPAWN_INTERVAL, MIN_SPAWN_INTERVAL, difficulty);
+    var spawnInterval = Game.interpolate(BASE_SPAWN_INTERVAL, MIN_SPAWN_INTERVAL, difficulty, MAX_DIFFICULTY);
     spawnTimer -= dt;
     if (spawnTimer < 0) {
       missiles.add(new Missile(0.0, random.nextInt(ROWS)));
@@ -162,7 +149,7 @@ public final class Avoid implements Game {
    * @param difficulty niveau de difficulté global
    */
   private void moveMissiles(double dt, double difficulty) {
-    var missileSpeed = interpolate(BASE_MISSILE_SPEED, MAX_MISSILE_SPEED, difficulty) + Math.random();
+    var missileSpeed = Game.interpolate(BASE_MISSILE_SPEED, MAX_MISSILE_SPEED, difficulty, MAX_DIFFICULTY) + Math.random();
     missiles.replaceAll(m -> m.moveRight(dt * missileSpeed));
   }
 

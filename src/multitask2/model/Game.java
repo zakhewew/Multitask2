@@ -81,4 +81,26 @@ public interface Game {
     }
     return Math.min(Math.max(value, min), max);
   }
+  
+  /**
+   * Calcule une interpolation linéaire entre une valeur initiale et une valeur
+   * cible en fonction de la difficulté courante, plafonnée à {@code maxDifficulty}.
+   *
+   * @param start         valeur de départ lorsque la difficulté est nulle
+   * @param end           valeur finale atteinte à difficulté maximale
+   * @param difficulty    niveau de difficulté global, qui doit être non négatif
+   * @param maxDifficulty difficulté maximale de référence, strictement positive
+   * @return valeur interpolée comprise entre {@code start} et {@code end}
+   * @throws IllegalArgumentException si {@code difficulty} est négatif ou si
+   *                                  {@code maxDifficulty} est inférieur ou égal à zéro
+   */
+  static double interpolate(double start, double end, double difficulty, double maxDifficulty) {
+  	if (difficulty < 0) {
+      throw new IllegalArgumentException("The difficulty cannot be negative.");
+    }
+    if (maxDifficulty <= 0) {
+      throw new IllegalArgumentException("The max difficulty must be strictly positive.");
+    }
+	  return start + Math.min(1.0, difficulty / maxDifficulty) * (end - start);
+  }
 }
