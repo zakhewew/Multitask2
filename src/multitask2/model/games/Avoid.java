@@ -44,6 +44,8 @@ public final class Avoid implements Game {
    *
    * @param x   position horizontale du missile dans les coordonnées du modèle
    * @param row indice de la rangée occupée par le missile
+   * @throws IllegalArgumentException si {@code x} est strictement négatif ou si
+   *                                  {@code row} est hors de {@code [0, ROWS - 1]}
    */
   public record Missile(double x, int row) {
   	

@@ -49,7 +49,7 @@ public final class Input {
    *                                  négatif
    */
   public record Click (int x, int y) {
-	  public Click{
+	  public Click {
 		  if(x < 0 || y < 0) {
 		  	throw new IllegalArgumentException("illegal mouse click");
 		  }

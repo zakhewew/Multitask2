@@ -71,7 +71,6 @@ public final class Model {
       throw new IllegalArgumentException("Time difference cannot be negative.");
     }
     Objects.requireNonNull(input);
-
     elapsedTime += dt;
     var difficulty = elapsedTime / 5;
 

@@ -5,7 +5,6 @@ import java.util.function.Function;
 
 import com.github.forax.zen.ApplicationContext;
 
-import multitask2.controller.Controller;
 import multitask2.controller.Input;
 import multitask2.model.Game;
 import multitask2.model.Model;
@@ -30,9 +29,6 @@ public final class GameScreen implements Screen {
 	/** Vue générale chargée d'afficher l'état courant du modèle. */
 	private final View view;
 	
-	/** Contexte graphique utilisé pour créer la vue et les écrans suivants. */
-	private final ApplicationContext context;
-	
 	/**
    * Crée un écran de jeu associant un modèle, une vue et un contexte graphique.
    *
@@ -45,7 +41,7 @@ public final class GameScreen implements Screen {
 		
 		this.model = Objects.requireNonNull(model);
 		this.view = Objects.requireNonNull(view);
-		this.context = Objects.requireNonNull(context);
+		Objects.requireNonNull(context);
 		
 	
 	}
