@@ -25,9 +25,9 @@ public final class Controller {
 	/** Écran actuellement actif dans l'application. */
 	private Screen currentScreen;
 	
-	/** État des touches maintenues et nouvellement pressées. */
+	/** État des touches et des clics de souris pour l'image courante. */
 	private final Input input;
-	/** Contexte graphique utilisé pour récupérer les événements clavier. */
+	/** Contexte graphique utilisé pour récupérer les événements clavier et souris. */
 	private final ApplicationContext context;
 	/** Indique si la boucle principale doit continuer. */
 	private boolean running;

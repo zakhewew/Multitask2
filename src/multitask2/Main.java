@@ -2,13 +2,11 @@ package multitask2;
 
 import com.github.forax.zen.Application;
 import com.github.forax.zen.ApplicationContext;
-import com.github.forax.zen.KeyboardEvent.Key;
 
 import multitask2.controller.Controller;
-import multitask2.controller.Input;
+import multitask2.controller.screen.MenuScreen;
 import multitask2.controller.screen.Screen;
 import multitask2.view.GeneralView;
-import multitask2.view.MenuView;
 
 /**
  * Point d'entrée de l'application de mini-jeux multitâches.
@@ -48,21 +46,7 @@ public final class Main {
    * @param context contexte graphique fourni par la bibliothèque Zen
    */
   private static void game(ApplicationContext context) {
-   //Screen screen = GameScreen.create(context);
-  	
-  	//test des boutons (interface seulement)
-  	var view = new MenuView(context);
-  	var screen = new Screen() {
-  	  @Override
-  	  public Screen update(double dt, Input input) {
-  	    return input.isKeyJustPressed(Key.ESCAPE) ? null : this;
-  	  }
-
-  	  @Override
-  	  public void render() {
-  	    view.render();
-  	  }
-  	};
+   Screen screen = MenuScreen.create(context);
    var controller = new Controller(screen, context);
    try {
   	 controller.run();

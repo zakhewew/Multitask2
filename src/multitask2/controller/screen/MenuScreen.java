@@ -1,0 +1,141 @@
+package multitask2.controller.screen;
+
+import java.util.Objects;
+import java.util.Optional;
+
+import com.github.forax.zen.ApplicationContext;
+import com.github.forax.zen.KeyboardEvent.Key;
+
+import multitask2.controller.Input;
+import multitask2.controller.Input.Click;
+import multitask2.view.MenuView;
+
+/**
+ * Écran du menu principal : gère la navigation au clavier et à la souris entre
+ * les boutons et déclenche le lancement d'une partie ou la fermeture de
+ * l'application.
+ */
+public final class MenuScreen implements Screen {
+	
+	/** Indice du bouton actuellement sélectionné dans le menu. */
+	private int selectedIndex;
+	
+	/** Vue chargée d'afficher le menu principal et ses boutons. */
+	private final MenuView view;
+	
+	/** Contexte graphique utilisé pour créer les écrans suivants. */
+	private final ApplicationContext context;
+	
+	/**
+   * Crée un écran de menu principal associant une vue et un contexte graphique.
+   *
+   * @param view    vue chargée du rendu du menu
+   * @param context contexte graphique de l'application
+   * @throws NullPointerException si {@code view} ou {@code context} est
+   *                              {@code null}
+   */
+	public MenuScreen(MenuView view, ApplicationContext context) {
+		
+		this.view = Objects.requireNonNull(view);
+		this.context = Objects.requireNonNull(context);
+		this.selectedIndex = 0;
+		
+	
+	}
+	
+	/**
+   * Exécute l'action associée au bouton d'indice donné.
+   *
+   * @param index indice du bouton activé
+   * @return le prochain écran à afficher, ou {@code null} pour quitter
+   *         l'application
+   */
+	private Screen activate(int index) {
+	  return switch (index) {
+	    case 0 -> GameScreen.create(context);
+	    case 1 -> null;
+	    default -> this;
+	  };
+	}
+	
+	/**
+   * Met à jour l'indice du bouton sélectionné selon les touches directionnelles
+   * nouvellement pressées.
+   *
+   * @param input état courant des entrées clavier et souris
+   * @param size  nombre total de boutons dans le menu
+   */
+	private void handleKey(Input input, int size) {
+		if(input.isKeyJustPressed(Key.DOWN)) {
+			selectedIndex = (selectedIndex + 1 + size) % size;
+		}
+		if(input.isKeyJustPressed(Key.UP)) {
+			selectedIndex = (selectedIndex - 1 + size) % size;
+		}
+	}
+	
+	/**
+   * Vérifie si un clic de souris a eu lieu sur l'un des boutons du menu et met à
+   * jour la sélection le cas échéant.
+   *
+   * @param input état courant des entrées clavier et souris
+   * @param size  nombre total de boutons dans le menu
+   * @return {@code true} si un bouton a été cliqué, {@code false} sinon
+   */
+	private boolean handleClick(Input input, int size) {
+		Optional<Click> click = input.click();
+		if(click.isPresent()) {
+			var pos = click.get();
+			for(int i = 0 ; i < size; i++) {
+	  		if(view.buttons().get(i).contains(pos.x(), pos.y())) {
+	  			selectedIndex = i;
+	  			return true;
+	  		}
+	  	}
+		}
+		return false;
+	}
+	
+	/**
+   * {@inheritDoc}
+   *
+   * @throws NullPointerException     si {@code input} est {@code null}
+   * @throws IllegalArgumentException si {@code dt} est strictement négatif
+   */
+	@Override
+	public Screen update(double dt, Input input) {
+		Objects.requireNonNull(input);
+		if(dt < 0) {
+			throw new IllegalArgumentException("Illegal time");
+		}
+		var size = view.buttons().size();
+		handleKey(input, size);
+		if (input.isKeyJustPressed(Key.SPACE) || handleClick(input, size)) {
+		  return activate(selectedIndex);
+		}
+		if(input.isKeyJustPressed(Key.ESCAPE)) {
+			return null;
+		}
+		return this;
+	}
+	
+	@Override
+	public void render() {
+		view.render(selectedIndex);
+	}
+	
+	/**
+   * Construit et initialise un écran de menu principal prêt à être affiché.
+   *
+   * @param context contexte graphique fourni par la bibliothèque Zen
+   * @return une nouvelle instance de {@link MenuScreen}
+   * @throws NullPointerException si {@code context} est {@code null}
+   */
+	public static MenuScreen create(ApplicationContext context) {
+		Objects.requireNonNull(context);
+    var view = new MenuView(context);
+
+    return new MenuScreen(view, context);
+  }
+
+}
