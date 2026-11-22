@@ -17,10 +17,12 @@ public final class BalanceView implements GameView {
   /** État de jeu lu pour produire le dessin. */
   private final Balance balance;
   
-  /** Épaisseur de la planche. */
-  private static final int PLANK_THICKNESS = 12;
-  /** Diamètre de la bille. */
-  private static final int BALL_DIAMETER = 24;
+  /** Demi-longueur de la planche en proportion de la zone de dessin. */
+  private static final double HALF_PLANK_RATIO = 0.33;
+  /** Épaisseur de la planche en proportion de la zone de dessin. */
+  private static final double PLANK_THICKNESS_RATIO = 0.03;
+  /** Diamètre de la bille en proportion de la zone de dessin. */
+  private static final double BALL_DIAMETER_RATIO = 0.06;
 
   /**
    * Crée une vue associée au mini-jeu fourni.
@@ -47,9 +49,12 @@ public final class BalanceView implements GameView {
   public void render(Graphics2D graphics, Rectangle area) {
     GameView.checkInput(graphics, balance, area);
 
+    var size = Math.min(area.width, area.height);
     var centerX = area.x + area.width / 2;
     var centerY = area.y + area.height / 2;
-    var halfPlank = area.width / 4;
+    var halfPlank = (int) (size * HALF_PLANK_RATIO);
+    var plankThickness = Math.max(1f, (float) (size * PLANK_THICKNESS_RATIO));
+    var ballDiameter = Math.max(2, (int) (size * BALL_DIAMETER_RATIO));    
 
     var tiltRad = Math.toRadians(balance.tilt());
     var dx = (int) (halfPlank * Math.cos(tiltRad));
@@ -61,16 +66,16 @@ public final class BalanceView implements GameView {
     var rightY = centerY + dy;
 
     graphics.setColor(Color.PINK);
-    graphics.setStroke(new BasicStroke(PLANK_THICKNESS, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER));
+    graphics.setStroke(new BasicStroke(plankThickness, BasicStroke.CAP_BUTT, BasicStroke.JOIN_MITER));
     graphics.drawLine(leftX, leftY, rightX, rightY);
 
-    var radius = BALL_DIAMETER / 2;
-    var offset = radius + PLANK_THICKNESS / 2.0;
+    var radius = ballDiameter / 2;
+    var offset = radius + plankThickness / 2.0;
     var t = balance.position() / Balance.TRACK_HALF_LENGTH + 1;
     var ballX = (int) (leftX + t * dx + offset * Math.sin(tiltRad));
     var ballY = (int) (leftY + t * dy - offset * Math.cos(tiltRad));
     
     graphics.setColor(Color.WHITE);
-    graphics.fillOval(ballX - radius, ballY - radius, BALL_DIAMETER, BALL_DIAMETER);
+    graphics.fillOval(ballX - radius, ballY - radius, ballDiameter, ballDiameter);
   }
 }
