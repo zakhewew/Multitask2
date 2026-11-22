@@ -21,7 +21,7 @@ public final class Balance implements Game {
   /** Demi-longueur de la piste, en unités du modèle. */
   public static final double TRACK_HALF_LENGTH = 50;
   /** Valeur absolue maximale de l'inclinaison de la planche, en degrés. */
-  public static final double MAX_TILT_DEGREES = 35;
+  public static final double MAX_TILT_DEGREES = 45;
 
   /** Vitesse initiale à laquelle le poids de la bille fait pencher la planche, 
    * en degrés par seconde. */
