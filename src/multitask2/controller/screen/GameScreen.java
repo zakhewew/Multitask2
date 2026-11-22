@@ -38,12 +38,9 @@ public final class GameScreen implements Screen {
    * @throws NullPointerException si l'un des arguments est {@code null}
    */
 	public GameScreen(Model model, View view, ApplicationContext context) {
-		
 		this.model = Objects.requireNonNull(model);
 		this.view = Objects.requireNonNull(view);
 		Objects.requireNonNull(context);
-		
-	
 	}
 	
 	
