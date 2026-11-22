@@ -35,12 +35,9 @@ public final class MenuScreen implements Screen {
    *                              {@code null}
    */
 	public MenuScreen(MenuView view, ApplicationContext context) {
-		
 		this.view = Objects.requireNonNull(view);
 		this.context = Objects.requireNonNull(context);
 		this.selectedIndex = 0;
-		
-	
 	}
 	
 	/**
@@ -119,6 +116,9 @@ public final class MenuScreen implements Screen {
 		return this;
 	}
 	
+	/**
+   * {@inheritDoc}
+   */
 	@Override
 	public void render() {
 		view.render(selectedIndex);
