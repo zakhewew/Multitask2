@@ -43,7 +43,6 @@ public final class GameScreen implements Screen {
 		Objects.requireNonNull(context);
 	}
 	
-	
 	/**
    * {@inheritDoc}
    *
@@ -62,7 +61,9 @@ public final class GameScreen implements Screen {
 		return null;
 	}
 	
-	
+	/**
+   * {@inheritDoc}
+   */
 	@Override
 	public void render() {
 			view.render(model);
