@@ -15,8 +15,8 @@ import com.github.forax.zen.ApplicationContext;
  */
 public final class MenuView {
   /** Hauteur réservée au titre, en pixels. */
-  private static final int HUD_HEIGHT = 120;
-  /** Espacement utilisé entre les boutons dessinées, en pixels. */
+  private static final int TITLE_HEIGHT = 120;
+  /** Espacement utilisé entre les boutons dessinés, en pixels. */
   private static final int SPACE = 50;
 
   /**
@@ -45,7 +45,7 @@ public final class MenuView {
     this.width = screeninfo.width();
     this.height = screeninfo.height();
     this.buttons = Button.centeredButtons(
-    		List.of("Jouer", "Quitter"), screeninfo.width()/2, screeninfo.height()/2 + HUD_HEIGHT, screeninfo.width()/6, screeninfo.height()/8, SPACE);
+    		List.of("Jouer", "Quitter"), screeninfo.width()/2, screeninfo.height()/2 + TITLE_HEIGHT, screeninfo.width()/6, screeninfo.height()/8, SPACE);
     super();
   }
   
@@ -99,7 +99,7 @@ public final class MenuView {
   private void drawMenu(Graphics2D graphics, int selectedIndex) {
     graphics.setColor(GeneralView.BACKGROUND);
     graphics.fillRect(0, 0, width, height);
-    centerText(graphics, "MULTITASK 2", new Rectangle(0, 0, width, HUD_HEIGHT*3), Color.RED);
+    centerText(graphics, "MULTITASK 2", new Rectangle(0, 0, width, TITLE_HEIGHT*3), Color.RED);
     drawButtons(graphics, selectedIndex);
   }
   

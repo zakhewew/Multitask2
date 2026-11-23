@@ -64,7 +64,7 @@ public final class GameScreen implements Screen {
 			return this;
 		}
 		
-		return null;
+		return GameOverScreen.create(context, model.time());
 	}
 	
 	/**

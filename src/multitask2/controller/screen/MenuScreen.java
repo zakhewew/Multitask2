@@ -18,7 +18,7 @@ import multitask2.view.MenuView;
 public final class MenuScreen implements Screen {
 	
 	/** Indice du bouton actuellement sélectionné dans le menu. */
-	private int selectedIndex;
+	private int selectedIndex; // 0 par défaut
 	
 	/** Vue chargée d'afficher le menu principal et ses boutons. */
 	private final MenuView view;
@@ -37,7 +37,6 @@ public final class MenuScreen implements Screen {
 	public MenuScreen(MenuView view, ApplicationContext context) {
 		this.view = Objects.requireNonNull(view);
 		this.context = Objects.requireNonNull(context);
-		this.selectedIndex = 0;
 	}
 	
 	/**
@@ -49,8 +48,8 @@ public final class MenuScreen implements Screen {
    */
 	private Screen activate(int index) {
 	  return switch (index) {
-	    case 0 -> GameScreen.create(context);
-	    case 1 -> null;
+	    case 0 -> GameScreen.create(context); // Jouer
+	    case 1 -> null; // Quitter
 	    default -> this;
 	  };
 	}
@@ -133,8 +132,8 @@ public final class MenuScreen implements Screen {
    */
 	public static MenuScreen create(ApplicationContext context) {
 		Objects.requireNonNull(context);
+		
     var view = new MenuView(context);
-
     return new MenuScreen(view, context);
   }
 
