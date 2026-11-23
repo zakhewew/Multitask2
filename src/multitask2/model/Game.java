@@ -1,6 +1,9 @@
 package multitask2.model;
 
 import java.util.Objects;
+import java.util.Set;
+
+import com.github.forax.zen.KeyboardEvent.Key;
 
 import multitask2.controller.Input;
 
@@ -26,6 +29,13 @@ public interface Game {
    *         mini-jeu a échoué
    */
   boolean update(double dt, Input input, double difficulty);
+  
+  /**
+   * Retourne l'ensemble des touches utilisées pour contrôler ce mini-jeu.
+   *
+   * @return ensemble non modifiable des touches configurées pour ce mini-jeu
+   */
+  Set<Key> keysUsed();
 
   /**
    * Vérifie les préconditions communes utilisées par les mini-jeux.

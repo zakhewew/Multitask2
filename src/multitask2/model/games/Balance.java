@@ -1,19 +1,22 @@
 package multitask2.model.games;
 
+import java.util.Objects;
+import java.util.Set;
+import java.util.concurrent.ThreadLocalRandom;
+
 import com.github.forax.zen.KeyboardEvent.Key;
 
 import multitask2.controller.Input;
 import multitask2.model.Game;
-import java.util.concurrent.ThreadLocalRandom;
 
 /**
  * Mini-jeu d'équilibre : le joueur incline une planche et doit empêcher une
  * bille de sortir de ses limites.
  *
  * <p>
- * Les flèches gauche et droite règlent l'inclinaison. La gravité fait accélérer
- * la bille dans le sens de l'inclinaison, tandis qu'un facteur de friction
- * atténue sa vitesse.
+ * Deux touches configurables (gauche et droite) règlent l'inclinaison. La
+ * gravité fait accélérer la bille dans le sens de l'inclinaison, tandis qu'un
+ * facteur de friction atténue sa vitesse.
  * </p>
  */
 public final class Balance implements Game {
@@ -37,6 +40,38 @@ public final class Balance implements Game {
   private static final double MAX_GRAVITY = 140;
   /** Coefficient de réduction de la vitesse appliqué à chaque mise à jour. */
   private static final double FRICTION = 0.980; 
+  
+  /** Difficulté maximale autorisée. */
+  private static final double MAX_DIFFICULTY = 10;
+  
+  /**
+   * Touches contrôlant l'inclinaison de la planche.
+   *
+   * @param left  touche permettant d'incliner la planche vers la gauche
+   * @param right touche permettant d'incliner la planche vers la droite
+   */
+  public record Keys(Key left, Key right) {
+  	
+  	/**
+     * Valide les touches associées au mini-jeu.
+     *
+     * @throws NullPointerException     si {@code left} ou {@code right} est
+     *                                  {@code null}
+     * @throws IllegalArgumentException si {@code left} et {@code right} sont
+     *                                  identiques
+     */
+  	public Keys {
+  		Objects.requireNonNull(left);
+  		Objects.requireNonNull(right);
+  		
+  		if (left.equals(right)) {
+  			throw new IllegalArgumentException("Balance's controls must be different.");
+  		}
+  	}
+  }
+  
+  /** Touches configurées pour contrôler l'inclinaison de la planche. */
+  private final Keys keys;
 
   /** Position longitudinale de la bille sur la piste, centrée en zéro. */
   private double position;
@@ -45,14 +80,17 @@ public final class Balance implements Game {
   /** Inclinaison actuelle de la planche, en degrés. */
   private double tilt;
   
-  /** Difficulté maximale autorisée. */
-  private static final double MAX_DIFFICULTY = 10;
-
   /**
-   * Crée un jeu avec la bille au centre, avec une vitesse de 1 ou -1, 
-   * et une planche horizontale.
+   * Crée un jeu avec la bille au centre, une vitesse initiale de 1 ou -1, et une
+   * planche horizontale.
+   *
+   * @param keys touches configurées pour contrôler la planche
+   * @throws NullPointerException si {@code keys} est {@code null}
    */
-  public Balance() {
+  public Balance(Keys keys) {
+  	Objects.requireNonNull(keys);
+  	this.keys = keys;
+  	
     position = 0;
     tilt = 0;
     speed = ThreadLocalRandom.current().nextBoolean() ? 1 : -1;
@@ -91,7 +129,7 @@ public final class Balance implements Game {
    * @param input état des entrées clavier
    */
   private void readInput(double dt, Input input) {
-    var dir = (input.isKeyDown(Key.LEFT) ? -1 : 0) + (input.isKeyDown(Key.RIGHT) ? 1 : 0);
+    var dir = (input.isKeyDown(keys.left) ? -1 : 0) + (input.isKeyDown(keys.right) ? 1 : 0);
     if (dir != 0) {
       tilt = Game.dontExceed(tilt + dir * TILT_SPEED_DEG_PER_SEC * dt, MAX_TILT_DEGREES);
     }
@@ -128,6 +166,14 @@ public final class Balance implements Game {
     var old = position;
     position = Game.dontExceed(position, TRACK_HALF_LENGTH);
     return old == position;
+  }
+  
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public Set<Key> keysUsed() {
+  	return Set.of(keys.left, keys.right);
   }
 
   /**

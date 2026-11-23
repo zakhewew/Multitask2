@@ -1,9 +1,12 @@
 package multitask2.controller.screen;
 
+import java.util.EnumSet;
 import java.util.Objects;
+import java.util.Set;
 import java.util.function.Function;
 
 import com.github.forax.zen.ApplicationContext;
+import com.github.forax.zen.KeyboardEvent.Key;
 
 import multitask2.controller.Input;
 import multitask2.model.Game;
@@ -29,6 +32,9 @@ public final class GameScreen implements Screen {
 	/** Vue générale chargée d'afficher l'état courant du modèle. */
 	private final View view;
 	
+	/** Contexte graphique de l'application. */
+  private final ApplicationContext context;
+	
 	/**
    * Crée un écran de jeu associant un modèle, une vue et un contexte graphique.
    *
@@ -40,7 +46,7 @@ public final class GameScreen implements Screen {
 	public GameScreen(Model model, View view, ApplicationContext context) {
 		this.model = Objects.requireNonNull(model);
 		this.view = Objects.requireNonNull(view);
-		Objects.requireNonNull(context);
+		this.context = Objects.requireNonNull(context);
 	}
 	
 	/**
@@ -82,8 +88,10 @@ public final class GameScreen implements Screen {
 		
 		var model = new Model();
     var viewers = new Viewers();
-    addGame(model, viewers, new Balance(), 0, BalanceView::new);
-    addGame(model, viewers, new Avoid(), 5, AvoidView::new);
+    EnumSet<Key> keysUsed = EnumSet.noneOf(Key.class);
+    // Ajout des mini-jeux
+    addGame(model, viewers, new Balance(new Balance.Keys(Key.LEFT, Key.RIGHT)), 0, BalanceView::new, keysUsed);
+    addGame(model, viewers, new Avoid(new Avoid.Keys(Key.UP, Key.DOWN)), 10, AvoidView::new, keysUsed);
 
     var view = new GeneralView(context, viewers);
 
@@ -91,20 +99,31 @@ public final class GameScreen implements Screen {
   }
 	
 	/**
-   * Enregistre un mini-jeu dans le modèle et associe à cette instance sa vue
+   * Enregistre un mini-jeu dans le modèle, vérifie qu'aucune de ses touches n'est
+   * déjà utilisée par un autre mini-jeu, puis associe à cette instance sa vue
    * graphique.
    *
-   * @param <G>     type concret du mini-jeu
-   * @param model   modèle auquel ajouter le mini-jeu
-   * @param viewers registre dans lequel enregistrer sa vue
-   * @param game    instance du mini-jeu à enregistrer
-   * @param time    temps, en secondes depuis le début de la partie, auquel
-   *                activer le mini-jeu
-   * @param factory fonction construisant une vue à partir de l'instance du
-   *                mini-jeu
+   * @param <G>      type concret du mini-jeu
+   * @param model    modèle auquel ajouter le mini-jeu
+   * @param viewers  registre dans lequel enregistrer sa vue
+   * @param game     instance du mini-jeu à enregistrer
+   * @param time     temps, en secondes depuis le début de la partie, auquel
+   *                 activer le mini-jeu
+   * @param factory  fonction construisant une vue à partir de l'instance du
+   *                 mini-jeu
+   * @param keysUsed ensemble des touches déjà réservées par les mini-jeux
+   *                 enregistrés, complété avec celles de {@code game}
+   * @throws IllegalArgumentException si au moins une touche de {@code game} est
+   *                                  déjà présente dans {@code keysUsed}
    */
   private static <G extends Game> void addGame(Model model, Viewers viewers, G game, int time,
-  		Function<G, GameView> factory) {
+  		Function<G, GameView> factory, Set<Key> keysUsed) {
+  	game.keysUsed().forEach(key -> {
+  		if (!keysUsed.add(key)) {
+  			throw new IllegalArgumentException("The game controls must be different (" + key + ")");
+  		}
+  	});
+  	  	
     model.addGame(game, time);
     viewers.addGame(game, factory.apply(game));
   }

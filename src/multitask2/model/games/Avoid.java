@@ -2,11 +2,12 @@ package multitask2.model.games;
 
 import multitask2.controller.Input;
 import multitask2.model.Game;
-
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Objects;
 import java.util.Random;
+import java.util.Set;
 
 import com.github.forax.zen.KeyboardEvent.Key;
 
@@ -65,6 +66,35 @@ public final class Avoid implements Game {
       return new Missile(x + dx, row);
     }
   }
+  
+  /**
+   * Touches contrôlant le changement de rangée du joueur.
+   *
+   * @param up   touche permettant de monter d'une rangée
+   * @param down touche permettant de descendre d'une rangée
+   */
+  public record Keys(Key up, Key down) {
+  	
+  	/**
+     * Valide les touches associées au mini-jeu.
+     *
+     * @throws NullPointerException     si {@code up} ou {@code down} est
+     *                                  {@code null}
+     * @throws IllegalArgumentException si {@code up} et {@code down} sont
+     *                                  identiques
+     */
+  	public Keys {
+  		Objects.requireNonNull(up);
+  		Objects.requireNonNull(down);
+  		
+  		if (up.equals(down)) {
+  			throw new IllegalArgumentException("Avoid's controls must be different.");
+  		}
+  	}
+  }
+  
+  /** Touches configurées pour contrôler le déplacement du joueur. */
+  private final Keys keys;
 
   /** Rangée actuellement occupée par le joueur. */
   private int row;
@@ -78,8 +108,14 @@ public final class Avoid implements Game {
   /**
    * Crée le jeu avec le joueur sur la rangée centrale et initialise le compte à
    * rebours.
+   *
+   * @param keys touches configurées pour déplacer le joueur
+   * @throws NullPointerException si {@code keys} est {@code null}
    */
-  public Avoid() {
+  public Avoid(Keys keys) {
+  	Objects.requireNonNull(keys);
+  	this.keys = keys;
+  	
     row = ROWS / 2;
     missiles = new ArrayList<>();
     spawnTimer = 1;
@@ -111,14 +147,14 @@ public final class Avoid implements Game {
   }
 
   /**
-   * Déplace le joueur d'au plus une rangée en réponse à un nouvel appui sur la
-   * flèche haut ou bas. Le déplacement est limité à l'intervalle des rangées
-   * disponibles.
+   * Déplace le joueur d'au plus une rangée en réponse à un nouvel appui sur les
+   * touches haut ou bas configurées. Le déplacement est limité à l'intervalle des
+   * rangées disponibles.
    *
    * @param input état des entrées clavier
    */
   private void readInput(Input input) {
-    var dir = (input.isKeyJustPressed(Key.UP) ? 1 : 0) + (input.isKeyJustPressed(Key.DOWN) ? -1 : 0);
+    var dir = (input.isKeyJustPressed(keys.up) ? 1 : 0) + (input.isKeyJustPressed(keys.down) ? -1 : 0);
     if (dir != 0) {
       row = Game.withinBounds(row + dir, 0, ROWS - 1);
     }
@@ -169,7 +205,15 @@ public final class Avoid implements Game {
     missiles.removeIf(m -> m.x >= WIDTH);
     return true;
   }
-
+  
+  /**
+   * {@inheritDoc}
+   */
+  @Override
+  public Set<Key> keysUsed() {
+  	return Set.of(keys.up, keys.down);
+  }
+  
   /**
    * Retourne la rangée actuellement occupée par le joueur.
    *
