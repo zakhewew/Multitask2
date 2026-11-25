@@ -41,29 +41,36 @@ public final class Avoid implements Game {
   private static final double MAX_DIFFICULTY = 10;
 
   /**
-   * Missile se déplaçant horizontalement sur une rangée fixe.
+   * Missile se déplaçant horizontalement sur une rangée fixe à une vitesse
+   * propre.
    *
-   * @param x   position horizontale du missile dans les coordonnées du modèle
-   * @param row indice de la rangée occupée par le missile
-   * @throws IllegalArgumentException si {@code x} est strictement négatif ou si
+   * @param x           position horizontale du missile dans les coordonnées du
+   *                    modèle
+   * @param row         indice de la rangée occupée par le missile
+   * @param speedFactor facteur multiplicatif appliqué à la vitesse de base du
+   *                    missile
+   * @throws IllegalArgumentException si {@code x} est strictement négatif, si
    *                                  {@code row} est hors de {@code [0, ROWS - 1]}
+   *                                  ou si {@code speedFactor} n'est pas fini ou
+   *                                  est inférieur ou égal à zéro
    */
-  public record Missile(double x, int row) {
+  public record Missile(double x, int row, double speedFactor) {
   	
   	public Missile {
-  		if(x < 0 || row < 0 || row >= ROWS) {
+  		if(!Double.isFinite(speedFactor) || speedFactor <= 0 ||x < 0 || row < 0 || row >= ROWS) {
   			throw new IllegalArgumentException("Illegal Missile");
   		}
   	}
 
-    /**
-     * Crée un missile déplacé horizontalement, en conservant sa rangée.
+  	/**
+     * Crée un missile déplacé horizontalement, en conservant sa rangée et son
+     * facteur de vitesse.
      *
      * @param dx déplacement horizontal à ajouter à la position courante
      * @return nouvelle valeur immuable représentant le missile déplacé
      */
     private Missile moveRight(double dx) {
-      return new Missile(x + dx, row);
+      return new Missile(x + dx, row, speedFactor);
     }
   }
   
@@ -102,7 +109,10 @@ public final class Avoid implements Game {
   private final List<Missile> missiles;
   /** Temps restant avant la prochaine apparition d'un missile, en secondes. */
   private double spawnTimer;
-  /** Générateur utilisé pour choisir aléatoirement la rangée des missiles. */
+  /**
+   * Générateur utilisé pour choisir aléatoirement la rangée et le facteur de
+   * vitesse des missiles.
+   */
   private final Random random;
 
   /**
@@ -173,22 +183,23 @@ public final class Avoid implements Game {
     var spawnInterval = Game.interpolate(BASE_SPAWN_INTERVAL, MIN_SPAWN_INTERVAL, difficulty, MAX_DIFFICULTY);
     spawnTimer -= dt;
     if (spawnTimer < 0) {
-      missiles.add(new Missile(0.0, random.nextInt(ROWS)));
+    	double speedFactor = random.nextDouble(0.75, 1.36);
+      missiles.add(new Missile(0.0, random.nextInt(ROWS), speedFactor));
       spawnTimer = spawnInterval;
     }
   }
 
   /**
-   * Déplace chaque missile vers la droite à une vitesse interpolée entre
+   * Déplace chaque missile vers la droite à une vitesse de base interpolée entre
    * {@link #BASE_MISSILE_SPEED} et {@link #MAX_MISSILE_SPEED} selon la
-   * difficulté.
+   * difficulté, pondérée par le facteur de vitesse propre à chaque missile.
    *
    * @param dt         durée du pas de simulation, en secondes
    * @param difficulty niveau de difficulté global
    */
   private void moveMissiles(double dt, double difficulty) {
-    var missileSpeed = Game.interpolate(BASE_MISSILE_SPEED, MAX_MISSILE_SPEED, difficulty, MAX_DIFFICULTY) + Math.random();
-    missiles.replaceAll(m -> m.moveRight(dt * missileSpeed));
+    var missileSpeed = Game.interpolate(BASE_MISSILE_SPEED, MAX_MISSILE_SPEED, difficulty, MAX_DIFFICULTY);
+    missiles.replaceAll(m -> m.moveRight(dt * missileSpeed * m.speedFactor()));
   }
 
   /**
