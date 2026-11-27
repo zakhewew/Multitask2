@@ -26,12 +26,13 @@ import multitask2.model.Game;
  * </p>
  */
 public final class Touch implements Game {
+	
 	/** Rayon d'une cible à compte à rebours, en unités du modèle. */
   public static final double COUNTDOWN_RADIUS = 10;
   /** Rayon du cercle représentant le joueur, en unités du modèle. */
   public static final double PLAYER_RADIUS = 3;
   /** Vitesse de déplacement du joueur, en unités par seconde. */
-  private static final double PLAYER_SPEED = 20;
+  private static final double PLAYER_SPEED = 55;
   /** Intervalle initial entre deux apparitions de cibles, en secondes. */
   private static final double BASE_SPAWN_INTERVAL = 3.0;
   /** Intervalle minimal entre deux apparitions de cibles, en secondes. */
@@ -41,12 +42,12 @@ public final class Touch implements Game {
   /** Durée minimale d'un compte à rebours à difficulté maximale, en secondes. */
   private static final int MIN_DURATION_COUNTDOWN = 6;
   /** Largeur de l'aire de jeu dans les coordonnées du modèle. */
-  public static final double WIDTH = 100;
+  public static final double WIDTH = 200;
   /** Hauteur de l'aire de jeu dans les coordonnées du modèle. */
   public static final double HEIGHT = 100;
 	
 	/** Difficulté maximale autorisée. */
-  private static final double MAX_DIFFICULTY = 10;
+  private static final double MAX_DIFFICULTY = 20;
   
   /**
    * Position en deux dimensions dans les coordonnées du modèle.
@@ -200,7 +201,7 @@ public final class Touch implements Game {
    */
   private void readInput(double dt, Input input) {
   	var dirX = (input.isKeyDown(keys.right) ? 1 : 0) + (input.isKeyDown(keys.left) ? -1 : 0);
-    var dirY = (input.isKeyDown(keys.up) ? 1 : 0) + (input.isKeyDown(keys.down) ? -1 : 0);
+    var dirY = (input.isKeyDown(keys.up) ? -1 : 0) + (input.isKeyDown(keys.down) ? 1 : 0);
     if (dirX != 0 || dirY != 0) {
       var norm = Math.hypot(dirX, dirY);
       var positionX = Math.clamp(position.x + (dirX / norm) * PLAYER_SPEED * dt, PLAYER_RADIUS, WIDTH - PLAYER_RADIUS);

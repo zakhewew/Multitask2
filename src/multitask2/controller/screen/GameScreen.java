@@ -13,11 +13,13 @@ import multitask2.model.Game;
 import multitask2.model.Model;
 import multitask2.model.games.Avoid;
 import multitask2.model.games.Balance;
+import multitask2.model.games.Touch;
 import multitask2.view.GeneralView;
 import multitask2.view.View;
 import multitask2.view.Viewers;
 import multitask2.view.games.AvoidView;
 import multitask2.view.games.BalanceView;
+import multitask2.view.games.TouchView;
 import multitask2.view.games.GameView;
 
 /**
@@ -92,6 +94,7 @@ public final class GameScreen implements Screen {
     // Ajout des mini-jeux
     addGame(model, viewers, new Balance(new Balance.Keys(Key.LEFT, Key.RIGHT)), 0, BalanceView::new, keysUsed);
     addGame(model, viewers, new Avoid(new Avoid.Keys(Key.UP, Key.DOWN)), 10, AvoidView::new, keysUsed);
+    addGame(model, viewers, new Touch(new Touch.Keys(Key.Z, Key.S, Key.Q, Key.D)), 0, TouchView::new, keysUsed);
 
     var view = new GeneralView(context, viewers);
 

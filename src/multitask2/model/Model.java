@@ -72,13 +72,13 @@ public final class Model {
     }
     Objects.requireNonNull(input);
     elapsedTime += dt;
-    var difficulty = elapsedTime / 5;
 
     for (var slot : slots) {
       if (!slot.active() && elapsedTime >= slot.activationTime()) {
         slot.start();
       }
       if (slot.active()) {
+      	var difficulty = (elapsedTime - slot.activationTime()) / 5;
         if (!slot.game().update(dt, input, difficulty)) {
           return false;
         }

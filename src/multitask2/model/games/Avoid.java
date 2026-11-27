@@ -38,7 +38,7 @@ public final class Avoid implements Game {
   private static final double MIN_SPAWN_INTERVAL = 0.50;
   
   /** Difficulté maximale autorisée. */
-  private static final double MAX_DIFFICULTY = 10;
+  private static final double MAX_DIFFICULTY = 20;
 
   /**
    * Missile se déplaçant horizontalement sur une rangée fixe à une vitesse

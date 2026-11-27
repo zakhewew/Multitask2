@@ -106,7 +106,7 @@ public final class GameOverView {
     graphics.setColor(GeneralView.BACKGROUND);
     graphics.fillRect(0, 0, width, height);
     centerText(graphics, "GAME OVER", new Rectangle(0, 0, width, TITLE_HEIGHT*3), Color.RED);
-    centerText(graphics, String.format("Score : %.1f", score), new Rectangle(0, TITLE_HEIGHT * 2, width, SCORE_HEIGHT*2), Color.WHITE);
+    centerText(graphics, String.format("Score : %.0f", score), new Rectangle(0, TITLE_HEIGHT * 2, width, SCORE_HEIGHT*2), Color.WHITE);
     drawButtons(graphics, selectedIndex);
   }
   

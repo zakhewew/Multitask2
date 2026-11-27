@@ -42,7 +42,7 @@ public final class Balance implements Game {
   private static final double FRICTION = 0.980; 
   
   /** Difficulté maximale autorisée. */
-  private static final double MAX_DIFFICULTY = 10;
+  private static final double MAX_DIFFICULTY = 20;
   
   /**
    * Touches contrôlant l'inclinaison de la planche.
