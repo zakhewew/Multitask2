@@ -12,12 +12,12 @@ import java.util.Set;
 import com.github.forax.zen.KeyboardEvent.Key;
 
 /**
- * Mini-jeu d'esquive : le joueur change de rangée pour éviter des missiles qui
- * traversent horizontalement la zone de jeu de gauche à droite.
+ * Mini-jeu d'esquive : le joueur se déplace verticalement sur un rail central
+ * pour éviter des missiles arrivant depuis les bords gauche et droit.
  *
  * <p>
  * La cadence d'apparition et la vitesse des missiles augmentent avec la
- * difficulté. Une collision avec un missile arrivé au bord droit sur la rangée
+ * difficulté. Une collision avec un missile atteignant le centre sur la rangée
  * du joueur met fin à la partie.
  * </p>
  */
@@ -42,38 +42,45 @@ public final class Avoid implements Game {
 
   /**
    * Missile se déplaçant horizontalement sur une rangée fixe à une vitesse
-   * propre.
+   * propre et dans un sens donné.
    *
-   * @param x           position horizontale du missile dans les coordonnées du
-   *                    modèle
-   * @param row         indice de la rangée occupée par le missile
-   * @param speedFactor facteur multiplicatif appliqué à la vitesse de base du
-   *                    missile
+   * @param x                position horizontale du missile dans les coordonnées
+   *                         du modèle
+   * @param row              indice de la rangée occupée par le missile
+   * @param speedFactor      facteur multiplicatif appliqué à la vitesse de base
+   *                         du missile
+   * @param directionIsRight {@code true} si le missile se déplace de gauche à
+   *                         droite, {@code false} s'il se déplace de droite à
+   *                         gauche
    * @throws IllegalArgumentException si {@code x} est strictement négatif, si
    *                                  {@code row} est hors de {@code [0, ROWS - 1]}
    *                                  ou si {@code speedFactor} n'est pas fini ou
    *                                  est inférieur ou égal à zéro
    */
-  public record Missile(double x, int row, double speedFactor) {
+  public record Missile(double x, int row, double speedFactor, boolean directionIsRight) {
   	
   	public Missile {
   		if(!Double.isFinite(speedFactor) || speedFactor <= 0 ||x < 0 || row < 0 || row >= ROWS) {
   			throw new IllegalArgumentException("Illegal Missile");
   		}
   	}
-
+    
   	/**
-     * Crée un missile déplacé horizontalement, en conservant sa rangée et son
-     * facteur de vitesse.
+     * Crée un missile déplacé horizontalement selon son sens de déplacement, en
+     * conservant sa rangée, son facteur de vitesse et sa direction.
      *
-     * @param dx déplacement horizontal à ajouter à la position courante
+     * @param dx distance horizontale du déplacement
      * @return nouvelle valeur immuable représentant le missile déplacé
      */
-    private Missile moveRight(double dx) {
-      return new Missile(x + dx, row, speedFactor);
+    private Missile move(double dx) {
+    	if(directionIsRight) {
+    		return new Missile(x + dx, row, speedFactor,directionIsRight);
+    	}
+    	return new Missile(x - dx, row, speedFactor,directionIsRight);
     }
   }
   
+
   /**
    * Touches contrôlant le changement de rangée du joueur.
    *
@@ -135,13 +142,13 @@ public final class Avoid implements Game {
 
   /**
    * Traite les changements de rangée, fait apparaître et avance les missiles,
-   * puis vérifie si l'un d'eux a atteint le joueur.
+   * puis vérifie si l'un d'eux a atteint le joueur au centre.
    *
    * @param dt         durée du pas de simulation, en secondes
    * @param input      état des entrées clavier
    * @param difficulty niveau de difficulté global
-   * @return {@code true} si aucun missile n'a atteint le bord droit sur la rangée
-   *         du joueur, {@code false} en cas de collision
+   * @return {@code true} si aucun missile n'a atteint le centre sur la rangée du
+   *         joueur, {@code false} en cas de collision
    * @throws IllegalArgumentException si {@code dt} ou {@code difficulty} est
    *                                  négatif
    * @throws NullPointerException     si {@code input} est {@code null}
@@ -169,6 +176,25 @@ public final class Avoid implements Game {
       row = Game.withinBounds(row + dir, 0, ROWS - 1);
     }
   }
+  
+  /**
+   * Crée un nouveau missile positionné sur le bord correspondant à son sens de
+   * déplacement et sur une rangée tirée aléatoirement.
+   *
+   * @param speedFactor      facteur multiplicatif appliqué à la vitesse de base
+   *                         du missile
+   * @param directionIsRight {@code true} pour un départ depuis le bord gauche
+   *                         ({@code 0.0}), {@code false} pour un départ depuis le
+   *                         bord droit ({@code WIDTH})
+   * @return une nouvelle instance de {@link Missile} prête à entrer en jeu
+   */
+  private Missile initMissile(double speedFactor, boolean directionIsRight) {
+  	double x = 0.0;
+		if(!directionIsRight) {
+			x = WIDTH;
+		}
+		return new Missile(x, random.nextInt(ROWS), speedFactor, directionIsRight);
+	}
 
   /**
    * Diminue le compte à rebours et fait apparaître un missile sur une rangée
@@ -184,13 +210,14 @@ public final class Avoid implements Game {
     spawnTimer -= dt;
     if (spawnTimer < 0) {
     	double speedFactor = random.nextDouble(0.75, 1.36);
-      missiles.add(new Missile(0.0, random.nextInt(ROWS), speedFactor));
+    	boolean directionIsRight = random.nextBoolean();
+      missiles.add(initMissile(speedFactor, directionIsRight));
       spawnTimer = spawnInterval;
     }
   }
 
   /**
-   * Déplace chaque missile vers la droite à une vitesse de base interpolée entre
+   * Déplace chaque missile vers le centre à une vitesse de base interpolée entre
    * {@link #BASE_MISSILE_SPEED} et {@link #MAX_MISSILE_SPEED} selon la
    * difficulté, pondérée par le facteur de vitesse propre à chaque missile.
    *
@@ -199,21 +226,24 @@ public final class Avoid implements Game {
    */
   private void moveMissiles(double dt, double difficulty) {
     var missileSpeed = Game.interpolate(BASE_MISSILE_SPEED, MAX_MISSILE_SPEED, difficulty, MAX_DIFFICULTY);
-    missiles.replaceAll(m -> m.moveRight(dt * missileSpeed * m.speedFactor()));
+    missiles.replaceAll(m -> m.move(dt * missileSpeed * m.speedFactor()));
   }
 
   /**
-   * Détecte si un missile a atteint le bord droit sur la rangée du joueur, puis
-   * retire les missiles sortis de l'aire de jeu lorsque cela ne met pas fin à la
-   * partie.
+   * Détecte si un missile a atteint ou franchi le centre de l'aire de jeu sur la
+   * rangée du joueur, puis retire les missiles ayant atteint le centre lorsque
+   * cela ne met pas fin à la partie.
    *
    * @return {@code false} si un missile a atteint le joueur ; {@code true} sinon
    */
   private boolean checkBorder() {
-    if (missiles.stream().anyMatch(m -> m.x >= WIDTH && m.row == row)) {
+    if (missiles
+    		.stream()
+    		.anyMatch(m -> ((m.directionIsRight &&  m.x >= WIDTH / 2) || (!m.directionIsRight && m.x <= WIDTH / 2)) && m.row == row)) {
       return false;
     }
-    missiles.removeIf(m -> m.x >= WIDTH);
+    missiles
+    .removeIf(m -> (m.directionIsRight && m.x >= WIDTH / 2) || (!m.directionIsRight && m.x <= WIDTH / 2));
     return true;
   }
   
