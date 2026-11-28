@@ -18,14 +18,16 @@ import java.util.Objects;
  */
 public final class GeneralView implements View {
 
-  /** Couleur de fond de la fenêtre. */
+	/** Couleur de fond par défaut de la fenêtre. */
   public static final Color BACKGROUND = new Color(24, 26, 32);
-  /** Hauteur réservée à la zone supérieure de l'interface, en pixels. */
-  private static final int HUD_HEIGHT = 50;
-  /** Espacement utilisé entre les zones dessinées, en pixels. */
-  private static final int PADDING = 10;
-  /** Marge autour de la grille et de la zone d'informations, en pixels. */
-  private static final int MARGIN = 70;
+  /** Couleur du bandeau supérieur réservé au score et aux futurs boutons. */
+  private static final Color HUD_BACKGROUND = Color.BLACK;
+  /** Couleur de la bordure séparant deux mini-jeux adjacents. */
+  private static final Color SEPARATOR_COLOR = new Color(60, 60, 70);
+  /** Hauteur réservée au bandeau supérieur de l'interface, en pixels. */
+  private static final int HUD_HEIGHT = 44;
+  /** Marge horizontale interne du bandeau supérieur, en pixels. */
+  private static final int HUD_PADDING = 16;
 
   /**
    * Contexte graphique qui fournit la taille d'écran et réalise le rendu des
@@ -77,87 +79,72 @@ public final class GeneralView implements View {
    * @param model    modèle contenant l'état à dessiner
    */
   private void draw(Graphics2D graphics, Model model) {
-    graphics.setColor(BACKGROUND);
+    graphics.setColor(BACKGROUND); // Fond sombre par défaut
     graphics.fillRect(0, 0, width, height);
-    drawScore(graphics, model);
 
-    var slots = model.slots();
-    var n = slots.size();
+    var activeSlots = model.slots().stream().filter(Slot::active).toList();
+    var n = activeSlots.size(); // Nombre de mini-jeux déjà activés
     if (n > 0) {
+    	// On choisit le nombre de colonnes et de lignes pour une grille la plus équilibrée possible
       var cols = (int) Math.ceil(Math.sqrt(n));
       var rows = (int) Math.ceil((double) n / cols);
-      var areaWidth = width - 2 * MARGIN - PADDING;
-      var areaHeight = height - HUD_HEIGHT - 2 * MARGIN - PADDING;
-      var cellWidth = areaWidth / cols;
-      var cellHeight = areaHeight / rows;
+      var areaHeight = height - HUD_HEIGHT;
 
       for (var i = 0; i < n; i++) {
-        var col = i % cols;
-        var row = i / cols;
-        var x = PADDING + MARGIN + col * cellWidth;
-        var y = HUD_HEIGHT + MARGIN + row * cellHeight;
-        var bounds = new Rectangle(x, y, cellWidth - PADDING, cellHeight - PADDING);
-        drawSlot(graphics, slots.get(i), model, bounds);
+        var col = i % cols; // Ligne du mini-jeu i dans la grille
+        var row = i / cols; // Colonne du mini-jeu i dans la grille
+        // On divise la largeur uniquement par le nombre réel de jeux sur cette ligne pour éviter un trou vide
+        var colsInRow = (row == rows - 1) ? n - row * cols : cols;
+
+        // Calcul des bords de la case
+        var left = col * width / colsInRow; 
+        var right = (col + 1) * width / colsInRow; 
+        var top = HUD_HEIGHT + row * areaHeight / rows; 
+        var bottom = HUD_HEIGHT + (row + 1) * areaHeight / rows; 
+
+        var bounds = new Rectangle(left, top, right - left, bottom - top);
+        drawSlot(graphics, activeSlots.get(i), bounds);
       }
     }
+    
+    drawHud(graphics, model); // On dessine le bandeau
   }
 
   /**
-   * Dessine le temps entier écoulé depuis le début de la partie dans la zone
-   * supérieure.
+   * Dessine le bandeau supérieur contenant le temps écoulé à gauche et laissant
+   * la partie droite libre pour de futurs boutons.
    *
    * @param graphics surface graphique de l'image en cours
    * @param model    modèle fournissant le temps écoulé
    */
-  private void drawScore(Graphics2D graphics, Model model) {
+  private void drawHud(Graphics2D graphics, Model model) {
+    graphics.setColor(HUD_BACKGROUND);
+    graphics.fillRect(0, 0, width, HUD_HEIGHT);
+
     graphics.setColor(Color.WHITE);
-    graphics.setFont(graphics.getFont().deriveFont(Font.BOLD, 18f));
-    String text = String.format("Temps : " + model.time() + " s");
-    graphics.drawString(text, PADDING + MARGIN, 30 + MARGIN);
+    graphics.setFont(graphics.getFont().deriveFont(Font.BOLD, 20f));
+    var fm = graphics.getFontMetrics();
+    var text = String.valueOf(model.time());
+    var y = (HUD_HEIGHT - fm.getHeight()) / 2 + fm.getAscent();
+    graphics.drawString(text, HUD_PADDING, y);
   }
 
   /**
-   * Dessine la cellule d'un mini-jeu. Un jeu inactif affiche un compte à rebours
-   * ; un jeu actif affiche un contour puis délègue son contenu à la vue
-   * spécialisée correspondante.
+   * Délègue le rendu d'un mini-jeu actif à sa vue spécialisée dans sa zone
+   * dédiée, puis trace une fine bordure de séparation.
    *
    * @param graphics surface graphique de l'image en cours
-   * @param slot     emplacement contenant le mini-jeu et son état d'activation
-   * @param model    modèle utilisé pour calculer le compte à rebours
-   * @param bounds   rectangle de la cellule à dessiner
+   * @param slot     emplacement actif contenant le mini-jeu
+   * @param bounds   rectangle complet attribué à ce mini-jeu
    */
-  private void drawSlot(Graphics2D graphics, Slot slot, Model model, Rectangle bounds) {
-    graphics.setColor(new Color(40, 42, 54));
-    graphics.fillRoundRect(bounds.x, bounds.y, bounds.width, bounds.height, 12, 12);
+  private void drawSlot(Graphics2D graphics, Slot slot, Rectangle bounds) {
+    graphics.setClip(bounds); // setClip limite la zone de dessin au rectangle 'bounds'
+    viewers.view(slot.game()).render(graphics, bounds);
+    // On retire la limite pour pouvoir redessiner partout (le prochain jeu et le bandeau)
+    graphics.setClip(null); 
 
-    if (!slot.active()) {
-      var remaining = Math.max(0, slot.activationTime() - model.time());
-      graphics.setColor(Color.GRAY);
-      graphics.setFont(graphics.getFont().deriveFont(Font.PLAIN, 14f));
-      centerText(graphics, "Dans " + remaining + " s...", bounds);
-      return;
-    }
-
-    graphics.setColor(new Color(90, 200, 120));
-    graphics.setStroke(new BasicStroke(3));
-    graphics.drawRoundRect(bounds.x, bounds.y, bounds.width, bounds.height, 12, 12);
-
-    var inner = new Rectangle(bounds.x + 10, bounds.y + 26, bounds.width - 20, bounds.height - 52);
-    viewers.view(slot.game()).render(graphics, inner);
-  }
-
-  /**
-   * Dessine un texte horizontalement centré dans un rectangle, à mi-hauteur de
-   * celui-ci.
-   *
-   * @param graphics surface graphique utilisée pour le dessin
-   * @param text     texte à afficher
-   * @param bounds   rectangle dans lequel centrer le texte
-   */
-  private static void centerText(Graphics2D graphics, String text, Rectangle bounds) {
-    var fm = graphics.getFontMetrics();
-    var x = bounds.x + (bounds.width - fm.stringWidth(text)) / 2;
-    var y = bounds.y + bounds.height / 2;
-    graphics.drawString(text, x, y);
+    graphics.setColor(SEPARATOR_COLOR);
+    graphics.setStroke(new BasicStroke(1));
+    graphics.drawRect(bounds.x, bounds.y, bounds.width, bounds.height);
   }
 }

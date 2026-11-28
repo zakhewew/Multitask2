@@ -94,7 +94,7 @@ public final class GameScreen implements Screen {
     // Ajout des mini-jeux
     addGame(model, viewers, new Balance(new Balance.Keys(Key.LEFT, Key.RIGHT)), 0, BalanceView::new, keysUsed);
     addGame(model, viewers, new Avoid(new Avoid.Keys(Key.UP, Key.DOWN)), 10, AvoidView::new, keysUsed);
-    addGame(model, viewers, new Touch(new Touch.Keys(Key.Z, Key.S, Key.Q, Key.D)), 0, TouchView::new, keysUsed);
+    addGame(model, viewers, new Touch(new Touch.Keys(Key.Z, Key.S, Key.Q, Key.D)), 20, TouchView::new, keysUsed);
 
     var view = new GeneralView(context, viewers);
 
