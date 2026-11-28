@@ -14,7 +14,7 @@ import multitask2.controller.Input;
 import multitask2.model.Game;
 
 /**
- * Mini-jeu de déplacement : le joueur dirige un cercle dans une zone carrée
+ * Mini-jeu de déplacement : le joueur dirige un cercle dans une zone
  * pour toucher des cibles munies d'un compte à rebours avant qu'elles
  * n'expirent.
  *
@@ -135,18 +135,13 @@ public final class Touch implements Game {
   
   /** Touches configurées pour contrôler le déplacement du joueur. */
   private final Keys keys;
-  
   /** Position courante du joueur dans l'aire de jeu. */
   private Point position;
-  
   /** Comptes à rebours présents dans l'aire de jeu. */
   private final List<Countdown> countdowns;
-  
   /** Temps restant avant la prochaine apparition d'un compte à rebours, en secondes. */
   private double spawnTimer;
-  /**
-   * Générateur utilisé pour choisir aléatoirement les coordonnées des comptes à rebours
-   */
+  /** Générateur utilisé pour choisir aléatoirement les coordonnées des comptes à rebours. */
   private final Random random;
   
   /**
@@ -168,7 +163,7 @@ public final class Touch implements Game {
   }
   
   /**
-   * Déplace le joueur selon les touches maintenues, met à jour leurs comptes à rebours,
+   * Déplace le joueur selon les touches maintenues, met à jour les comptes à rebours,
    * fait apparaître de nouvelles cibles, puis vérifie les collisions et expirations.
    *
    * @param dt         durée du pas de simulation, en secondes
@@ -240,12 +235,8 @@ public final class Touch implements Game {
    */
   private boolean checkCountdowns() {
   	countdowns.removeIf(c -> c.isInCountdown(position));
-  	
-    if (countdowns.stream().anyMatch(c -> c.time <= 0)) {
-      return false;
-    }
     
-    return true;
+    return countdowns.stream().noneMatch(c -> c.time <= 0);
   }
   
   /**

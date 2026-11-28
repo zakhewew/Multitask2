@@ -13,9 +13,9 @@ import multitask2.controller.Input;
  *
  * <p>
  * Le temps de partie augmente à chaque appel réussi à
- * {@link #update(double, Input)}. Le niveau de difficulté commun augmente
- * linéairement avec ce temps, à raison d'une unité toutes les 5 secondes.
- * </p>
+ * {@link #update(double, Input)}. Le niveau de difficulté propre à chaque
+ * mini-jeu augmente linéairement depuis son instant d'activation, à raison
+ * d'une unité toutes les 5 secondes.</p>
  */
 public final class Model {
 
@@ -54,9 +54,10 @@ public final class Model {
    *
    * <p>
    * Avant de mettre à jour chaque jeu, cette méthode l'active dès que son instant
-   * d'activation est atteint. La difficulté transmise aux jeux vaut le temps
-   * écoulé divisé par 5. Dès qu'un mini-jeu renvoie {@code false}, la mise à jour
-   * s'arrête et la méthode signale la fin de la partie.
+   * d'activation est atteint. La difficulté transmise à chaque jeu vaut le temps
+   * écoulé depuis son activation divisé par 5. Dès qu'un mini-jeu renvoie
+   * {@code false}, la mise à jour s'arrête et la méthode signale la fin de la
+   * partie.
    * </p>
    *
    * @param dt    durée à ajouter au temps de partie, en secondes

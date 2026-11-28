@@ -36,7 +36,6 @@ public final class Main {
     Application.run(GeneralView.BACKGROUND, Main::game);
   }
   
-
   /**
    * Construit les composants de la partie et exécute le contrôleur jusqu'à la fin
    * du jeu. <br>

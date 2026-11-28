@@ -10,19 +10,21 @@ import java.util.Objects;
 import multitask2.model.games.Touch;
 
 /**
- * Vue graphique du mini-jeu {@link Touch} : dessine les cibles avec leur
- * compte à rebours et le cercle contrôlé par le joueur sur toute la zone du
- * jeu.
+ * Vue graphique du mini-jeu {@link Touch} : dessine le fond, les cibles avec
+ * leur compte à rebours et le cercle contrôlé par le joueur sur toute la zone
+ * du jeu.
  */
 public final class TouchView implements GameView {
+	
+	/** État du mini-jeu lu pour produire le dessin. */
+  private final Touch touch;
 
+  /** Couleur de fond de la zone de jeu. */
+  private static final Color BACKGROUND_COLOR = new Color(205, 245, 215);
   /** Couleur de remplissage des cibles à compte à rebours. */
   private static final Color COUNTDOWN_COLOR = new Color(220, 90, 70);
   /** Couleur de remplissage du joueur. */
   private static final Color PLAYER_COLOR = new Color(100, 235, 130);
-
-  /** État du mini-jeu lu pour produire le dessin. */
-  private final Touch touch;
 
   /**
    * Crée une vue associée au mini-jeu fourni.
@@ -37,8 +39,8 @@ public final class TouchView implements GameView {
   }
 
   /**
-   * Dessine les cibles actives avec leur temps restant et la position courante
-   * du joueur dans toute la zone fournie.
+   * Dessine le fond, les cibles actives avec leur temps restant et la position
+   * courante du joueur dans toute la zone fournie.
    *
    * @param graphics contexte graphique à utiliser
    * @param area     zone disponible pour le dessin
@@ -47,7 +49,10 @@ public final class TouchView implements GameView {
    */
   @Override
   public void render(Graphics2D graphics, Rectangle area) {
-    GameView.checkInput(graphics, touch, area);
+  	GameView.checkInput(graphics, touch, area);
+  	
+  	graphics.setColor(BACKGROUND_COLOR);
+  	graphics.fillRect(area.x, area.y, area.width, area.height);
 
     var scaleX = area.width / Touch.WIDTH;
     var scaleY = area.height / Touch.HEIGHT;
@@ -75,7 +80,7 @@ public final class TouchView implements GameView {
 
     for (var countdown : touch.countdowns()) {
       var cx = area.x + (int) (countdown.center().x() * scaleX);
-      var cy = area.y + (int) ((countdown.center().y()) * scaleY);
+      var cy = area.y + (int) (countdown.center().y() * scaleY);
 
       drawCircle(graphics, cx, cy, radius, COUNTDOWN_COLOR);
 
@@ -98,7 +103,7 @@ public final class TouchView implements GameView {
   private void drawPlayer(Graphics2D graphics, Rectangle area, double scaleX, double scaleY, double radiusScale) {
     var radius = Math.max(2, (int) (Touch.PLAYER_RADIUS * radiusScale));
     var px = area.x + (int) (touch.position().x() * scaleX);
-    var py = area.y + (int) ((touch.position().y()) * scaleY);
+    var py = area.y + (int) (touch.position().y() * scaleY);
 
     drawCircle(graphics, px, py, radius, PLAYER_COLOR);
   }

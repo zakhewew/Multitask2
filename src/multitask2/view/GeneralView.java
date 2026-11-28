@@ -91,8 +91,8 @@ public final class GeneralView implements View {
       var areaHeight = height - HUD_HEIGHT;
 
       for (var i = 0; i < n; i++) {
-        var col = i % cols; // Ligne du mini-jeu i dans la grille
-        var row = i / cols; // Colonne du mini-jeu i dans la grille
+        var col = i % cols; // Colonne du mini-jeu i dans la grille
+        var row = i / cols; // Ligne du mini-jeu i dans la grille
         // On divise la largeur uniquement par le nombre réel de jeux sur cette ligne pour éviter un trou vide
         var colsInRow = (row == rows - 1) ? n - row * cols : cols;
 
