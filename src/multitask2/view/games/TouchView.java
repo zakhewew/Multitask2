@@ -22,7 +22,7 @@ public final class TouchView implements GameView {
   /** Couleur de fond de la zone de jeu. */
   private static final Color BACKGROUND_COLOR = new Color(205, 245, 215);
   /** Couleur de remplissage des cibles à compte à rebours. */
-  private static final Color COUNTDOWN_COLOR = new Color(220, 90, 70);
+  private static final Color COUNTDOWN_COLOR = new Color(255, 222, 33);
   /** Couleur de remplissage du joueur. */
   private static final Color PLAYER_COLOR = new Color(100, 235, 130);
 
