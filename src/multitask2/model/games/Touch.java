@@ -135,6 +135,7 @@ public final class Touch implements Game {
   
   /** Touches configurées pour contrôler le déplacement du joueur. */
   private final Keys keys;
+  
   /** Position courante du joueur dans l'aire de jeu. */
   private Point position;
   /** Comptes à rebours présents dans l'aire de jeu. */
