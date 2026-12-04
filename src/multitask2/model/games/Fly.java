@@ -32,25 +32,25 @@ public final class Fly implements Game {
   public static final double HEIGHT = 100;
 	
   /** Largeur d'un obstacle rectangulaire, en unités du modèle. */
-  public static final double RECTANGLE_WIDTH = 5;
+  public static final double RECTANGLE_WIDTH = 3;
   /** Hauteur d'un obstacle rectangulaire, en unités du modèle. */
-  public static final double RECTANGLE_HEIGHT = 10;
+  public static final double RECTANGLE_HEIGHT = 18;
   /** Vitesse de déplacement vertical du joueur, en unités par seconde. */
-  private static final double PLAYER_SPEED = 30;
+  private static final double PLAYER_SPEED = 28;
   /** Abscisse fixe du centre du joueur, en unités du modèle. */
-  public static final double PLAYER_X = 30;
+  public static final double PLAYER_X = 8;
   /** Demi-hauteur de la zone de collision du joueur, en unités du modèle. */
-  public static final double PLAYER_HALF_HEIGHT = 4;
+  public static final double PLAYER_HALF_HEIGHT = 3;
   /** Demi-largeur de la zone de collision du joueur, en unités du modèle. */
-  public static final double PLAYER_HALF_WIDTH = 6;
-	/** Vitesse de déplacement initiale d'un obstacle, en unités par seconde. */
-  private static final double BASE_OBSTACLE_SPEED = WIDTH / 5;
+  public static final double PLAYER_HALF_WIDTH = 4;
+  /** Vitesse de déplacement initiale d'un obstacle, en unités par seconde. */
+  private static final double BASE_OBSTACLE_SPEED = WIDTH / 8;
   /** Vitesse de déplacement maximale d'un obstacle, en unités par seconde. */
-  private static final double MAX_OBSTACLE_SPEED = WIDTH / 1;
+  private static final double MAX_OBSTACLE_SPEED = WIDTH / 2.5;
   /** Intervalle initial entre deux apparitions d'obstacles, en secondes. */
-  private static final double BASE_SPAWN_INTERVAL = 2;
+  private static final double BASE_SPAWN_INTERVAL = 2.8;
   /** Intervalle minimal entre deux apparitions d'obstacles, en secondes. */
-  private static final double MIN_SPAWN_INTERVAL = 0.8;
+  private static final double MIN_SPAWN_INTERVAL = 1.0;
 	
 	/** Difficulté maximale autorisée. */
   private static final double MAX_DIFFICULTY = 20;
