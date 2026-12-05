@@ -14,6 +14,7 @@ import multitask2.model.Model;
 import multitask2.model.games.Avoid;
 import multitask2.model.games.Balance;
 import multitask2.model.games.Fly;
+import multitask2.model.games.Jump;
 import multitask2.model.games.Touch;
 import multitask2.view.GeneralView;
 import multitask2.view.View;
@@ -23,6 +24,7 @@ import multitask2.view.games.BalanceView;
 import multitask2.view.games.FlyView;
 import multitask2.view.games.TouchView;
 import multitask2.view.games.GameView;
+import multitask2.view.games.JumpView;
 
 /**
  * Écran représentant une partie en cours : coordonne la mise à jour du modèle
@@ -98,6 +100,7 @@ public final class GameScreen implements Screen {
     addGame(model, viewers, new Avoid(new Avoid.Keys(Key.UP, Key.DOWN)), 10, AvoidView::new, keysUsed);
     addGame(model, viewers, new Touch(new Touch.Keys(Key.Z, Key.S, Key.Q, Key.D)), 20, TouchView::new, keysUsed);
     addGame(model, viewers, new Fly(new Fly.Keys(Key.SPACE)), 30, FlyView::new, keysUsed);
+    addGame(model, viewers, new Jump(new Jump.Keys(Key.SHIFT)), 40, JumpView::new, keysUsed);
 
     var view = new GeneralView(context, viewers);
 
