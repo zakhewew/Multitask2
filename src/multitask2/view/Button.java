@@ -58,7 +58,7 @@ public record Button(String label, Rectangle rectangle) {
    */
 	public static List<Button> centeredButtons(List<String> labels, int centerX, int centerY, int width, int height, int space) {
 		Objects.requireNonNull(labels);
-		if (centerX < 0 || centerY < 0 || height < 0 || width < 0 || space < 0) {
+		if (centerX < 0 || centerY < 0 || height <= 0 || width <= 0 || space <= 0) {
 			throw new IllegalArgumentException("Number parameters must be positive.");
 		}
 		ArrayList<Button> listButton = new ArrayList<>();
@@ -67,6 +67,22 @@ public record Button(String label, Rectangle rectangle) {
 		for(String label : labels) {
 			listButton.add(new Button(label, new Rectangle(centerX - (width / 2), y, width, height)));
 			y += height + space;
+		}
+		return List.copyOf(listButton);
+	}
+	
+	public static List<Button> alignedButtonsRight(List<String> labels, int width, int height, int space, int width_hud, int height_hud) {
+		Objects.requireNonNull(labels);
+		if (height <= 0 || width <= 0 || height_hud <= 0 || width_hud <= 0 || space <= 0) {
+			throw new IllegalArgumentException("Number parameters must be positive.");
+		}
+		ArrayList<Button> listButton = new ArrayList<>();
+		int size = labels.size();
+		int x = width_hud - (space * size + width * size);
+		int y = height_hud / 2 - height / 2;
+		for (String label : labels) {
+			listButton.add(new Button(label, new Rectangle(x, y, width, height)));
+			x += width + space;
 		}
 		return List.copyOf(listButton);
 	}

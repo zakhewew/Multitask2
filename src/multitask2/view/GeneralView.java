@@ -10,6 +10,7 @@ import java.awt.Color;
 import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -28,6 +29,8 @@ public final class GeneralView implements View {
   private static final int HUD_HEIGHT = 44;
   /** Marge horizontale interne du bandeau supérieur, en pixels. */
   private static final int HUD_PADDING = 16;
+  /** Espacement utilisé entre les boutons dessinés, en pixels. */
+  private static final int SPACE = 8;
 
   /**
    * Contexte graphique qui fournit la taille d'écran et réalise le rendu des
@@ -40,6 +43,8 @@ public final class GeneralView implements View {
   private final int width;
   /** Hauteur de l'écran relevée à la construction, en pixels. */
   private final int height;
+  /** Liste non modifiable des boutons affichés dans le bandeau. */
+  private final List<Button> buttons;
 
   /**
    * Crée la vue et mémorise les dimensions de l'écran courant.
@@ -53,8 +58,10 @@ public final class GeneralView implements View {
     this.context = Objects.requireNonNull(context);
     this.viewers = Objects.requireNonNull(viewers);
     var screen = context.getScreenInfo();
-    width = screen.width();
-    height = screen.height();
+    this.width = screen.width();
+    this.height = screen.height();
+    this.buttons = Button.alignedButtonsRight(
+    		List.of("Controls"), screen.width()/10, HUD_HEIGHT, SPACE, screen.width(), HUD_HEIGHT);
     super();
   }
 
@@ -127,6 +134,7 @@ public final class GeneralView implements View {
     var text = String.valueOf(model.time());
     var y = (HUD_HEIGHT - fm.getHeight()) / 2 + fm.getAscent();
     graphics.drawString(text, HUD_PADDING, y);
+    drawButtons(graphics);
   }
 
   /**
@@ -147,4 +155,35 @@ public final class GeneralView implements View {
     graphics.setStroke(new BasicStroke(1));
     graphics.drawRect(bounds.x, bounds.y, bounds.width, bounds.height);
   }
+  
+  private void drawButtons(Graphics2D graphics) { 
+  	for(int i = 0 ; i < buttons.size() ; i++) {
+  		var button = buttons.get(i);
+  		var rect = button.rectangle();
+  		graphics.setColor(Color.BLACK);
+    	graphics.fill(rect);
+    	graphics.draw(rect);
+    	centerText(graphics, button.label(), rect, Color.WHITE);
+  	}
+  }
+  
+  /**
+   * Dessine un texte centré horizontalement et verticalement dans un rectangle,
+   * avec une taille de police proportionnelle à la hauteur de celui-ci.
+   *
+   * @param graphics surface graphique utilisée pour le dessin
+   * @param text     texte à afficher
+   * @param bounds   rectangle dans lequel centrer le texte
+   * @param color    couleur utilisée pour dessiner le texte
+   */
+  private static void centerText(Graphics2D graphics, String text, Rectangle bounds, Color color) {
+  	var fontSize = bounds.height * 0.35f;
+  	graphics.setFont(graphics.getFont().deriveFont(Font.BOLD, fontSize));
+    var fm = graphics.getFontMetrics();
+    var x = bounds.x + (bounds.width - fm.stringWidth(text)) / 2;
+    var y = bounds.y + (bounds.height - fm.getHeight()) / 2 + fm.getAscent();
+    graphics.setColor(color);
+    graphics.drawString(text, x, y);
+  }
+  
 }

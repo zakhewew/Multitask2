@@ -76,7 +76,6 @@ public final class MenuView {
    * @param selectedIndex indice du bouton actuellement sélectionné
    */
   private void drawButtons(Graphics2D graphics, int selectedIndex) { 
-  	
   	for(int i = 0 ; i < buttons.size() ; i++) {
   		var button = buttons.get(i);
   		var rect = button.rectangle();
