@@ -14,8 +14,9 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Vue générale de la partie : dessine l'arrière-plan, le temps écoulé et une
- * grille contenant les vues de chaque mini-jeu.
+ * Vue générale de la partie : dessine les mini-jeux actifs sur tout l'espace
+ * disponible ainsi que le bandeau supérieur contenant le score et les boutons
+ * d'interface.
  */
 public final class GeneralView implements View {
 
@@ -156,34 +157,20 @@ public final class GeneralView implements View {
     graphics.drawRect(bounds.x, bounds.y, bounds.width, bounds.height);
   }
   
+  /**
+   * Dessine l'ensemble des boutons du bandeau supérieur avec leur libellé
+   * centré.
+   *
+   * @param graphics surface graphique de l'image en cours
+   */
   private void drawButtons(Graphics2D graphics) { 
-  	for(int i = 0 ; i < buttons.size() ; i++) {
-  		var button = buttons.get(i);
+  	for(var button : buttons) {
   		var rect = button.rectangle();
   		graphics.setColor(Color.BLACK);
     	graphics.fill(rect);
     	graphics.draw(rect);
-    	centerText(graphics, button.label(), rect, Color.WHITE);
+    	ViewUtils.centerText(graphics, button.label(), rect, Color.WHITE, 0.35f);
   	}
-  }
-  
-  /**
-   * Dessine un texte centré horizontalement et verticalement dans un rectangle,
-   * avec une taille de police proportionnelle à la hauteur de celui-ci.
-   *
-   * @param graphics surface graphique utilisée pour le dessin
-   * @param text     texte à afficher
-   * @param bounds   rectangle dans lequel centrer le texte
-   * @param color    couleur utilisée pour dessiner le texte
-   */
-  private static void centerText(Graphics2D graphics, String text, Rectangle bounds, Color color) {
-  	var fontSize = bounds.height * 0.35f;
-  	graphics.setFont(graphics.getFont().deriveFont(Font.BOLD, fontSize));
-    var fm = graphics.getFontMetrics();
-    var x = bounds.x + (bounds.width - fm.stringWidth(text)) / 2;
-    var y = bounds.y + (bounds.height - fm.getHeight()) / 2 + fm.getAscent();
-    graphics.setColor(color);
-    graphics.drawString(text, x, y);
   }
   
 }

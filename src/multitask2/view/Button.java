@@ -16,12 +16,24 @@ import java.util.Objects;
  */
 public record Button(String label, Rectangle rectangle) {
 	
+	/**
+   * Valide les attributs du bouton et effectue une copie défensive de sa zone
+   * rectangulaire.
+   *
+   * @throws NullPointerException si {@code label} ou {@code rectangle} est
+   *                              {@code null}
+   */
 	public Button {
 		Objects.requireNonNull(label);
 		Objects.requireNonNull(rectangle);
 		rectangle = new Rectangle(rectangle);
 	}
 	
+	/**
+   * Retourne une copie de la zone rectangulaire délimitant le bouton.
+   *
+   * @return copie du rectangle du bouton, en pixels
+   */
 	@Override
 	public Rectangle rectangle() {
 		return new Rectangle(rectangle);
@@ -71,15 +83,32 @@ public record Button(String label, Rectangle rectangle) {
 		return List.copyOf(listButton);
 	}
 	
-	public static List<Button> alignedButtonsRight(List<String> labels, int width, int height, int space, int width_hud, int height_hud) {
+	/**
+   * Construit une rangée horizontale de boutons de même taille alignés sur la
+   * droite d'un bandeau supérieur et centrés verticalement dans celui-ci.
+   *
+   * @param labels    liste des libellés des boutons, de gauche à droite
+   * @param width     largeur de chaque bouton, en pixels
+   * @param height    hauteur de chaque bouton, en pixels
+   * @param space     espacement horizontal entre deux boutons consécutifs et
+   *                  avec le bord droit, en pixels
+   * @param hudWidth  largeur totale du bandeau contenant les boutons, en pixels
+   * @param hudHeight hauteur totale du bandeau contenant les boutons, en pixels
+   * @return liste non modifiable des boutons positionnés
+   * @throws NullPointerException     si {@code labels} ou l'un de ses éléments
+   *                                  est {@code null}
+   * @throws IllegalArgumentException si l'un des paramètres numériques est
+   *                                  négatif ou nul
+   */
+  public static List<Button> alignedButtonsRight(List<String> labels, int width, int height, int space, int hudWidth, int hudHeight) {
 		Objects.requireNonNull(labels);
-		if (height <= 0 || width <= 0 || height_hud <= 0 || width_hud <= 0 || space <= 0) {
+		if (height <= 0 || width <= 0 || hudHeight <= 0 || hudWidth <= 0 || space <= 0) {
 			throw new IllegalArgumentException("Number parameters must be positive.");
 		}
 		ArrayList<Button> listButton = new ArrayList<>();
 		int size = labels.size();
-		int x = width_hud - (space * size + width * size);
-		int y = height_hud / 2 - height / 2;
+		int x = hudWidth - (space * size + width * size);
+		int y = hudHeight / 2 - height / 2;
 		for (String label : labels) {
 			listButton.add(new Button(label, new Rectangle(x, y, width, height)));
 			x += width + space;
