@@ -37,6 +37,8 @@ public final class Fly implements Game {
   public static final double RECTANGLE_HEIGHT = 18;
   /** Vitesse de déplacement vertical du joueur, en unités par seconde. */
   private static final double PLAYER_SPEED = 28;
+  /** Accélération gravitationnelle de base utilisée par la simulation. */
+  private static final double GRAVITY = 38;
   /** Abscisse fixe du centre du joueur, en unités du modèle. */
   public static final double PLAYER_X = 8;
   /** Demi-hauteur de la zone de collision du joueur, en unités du modèle. */
@@ -185,6 +187,9 @@ public final class Fly implements Game {
    */
   private void readInput(double dt, Input input) {
   	var dy = input.isKeyDown(keys.up) ? -1 : 1;
+  	if (dy == 1) {
+  		playerY = Math.clamp(playerY + dy * GRAVITY * dt, PLAYER_HALF_HEIGHT, HEIGHT - PLAYER_HALF_HEIGHT);  
+  	}
   	playerY = Math.clamp(playerY + dy * PLAYER_SPEED * dt, PLAYER_HALF_HEIGHT, HEIGHT - PLAYER_HALF_HEIGHT);  	
   }
   
