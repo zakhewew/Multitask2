@@ -172,6 +172,7 @@ public final class Fly implements Game {
     readInput(dt, input);
     spawnObstacles(dt, difficulty);
     moveObstacles(dt, difficulty);
+    
     return checkBorder();
   }
 
