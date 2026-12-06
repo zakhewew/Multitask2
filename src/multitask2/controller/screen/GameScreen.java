@@ -66,6 +66,9 @@ public final class GameScreen implements Screen {
 		Objects.requireNonNull(input);
 		if(dt < 0) throw new IllegalArgumentException("Illegal time");
 		
+		// Si on clique, on vérifie si on a appuyé sur "Controls"
+		input.click().ifPresent(c -> view.handleClick(c.x(), c.y()));
+		
 		if(model.update(dt, input)) {
 			return this;
 		}
@@ -127,7 +130,7 @@ public final class GameScreen implements Screen {
    */
   private static <G extends Game> void addGame(Model model, Viewers viewers, G game, int time,
   		Function<G, GameView> factory, Set<Key> keysUsed) {
-  	game.keysUsed().forEach(key -> {
+  	game.controls().forEach(key -> {
   		if (!keysUsed.add(key)) {
   			throw new IllegalArgumentException("The game controls must be different (" + key + ")");
   		}
