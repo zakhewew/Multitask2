@@ -15,6 +15,7 @@ import multitask2.view.GameOverView;
  * (rejouer ou quitter) et délègue le rendu à {@link GameOverView}.
  */
 public final class GameOverScreen implements Screen {
+	
 	/** Indice du bouton actuellement sélectionné sur l'écran de fin de partie. */
   private int selectedIndex; // 0 par défaut
 	
