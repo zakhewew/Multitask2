@@ -12,7 +12,7 @@ import com.github.forax.zen.KeyboardEvent.Key;
 import multitask2.controller.Input;
 import multitask2.model.Game;
 
-public class Circle implements Game{
+public final class Circle implements Game{
   /** Rayon du cercle représentant le joueur, en unités du modèle. */
   public static final double PLAYER_RADIUS = 15;
   /** Vitesse de déplacement du joueur, en unités par seconde. */
@@ -103,6 +103,7 @@ public class Circle implements Game{
   private final Random random;
   
   public Circle(Keys keys) {
+	  Objects.requireNonNull(keys);
   	this.keys = keys;
   	missiles = new ArrayList<Missile>();
   	angle = 90;
@@ -189,17 +190,18 @@ public class Circle implements Game{
     return checkMissiles();
   }
 
-  @Override
-  public Set<Key> keysUsed() {
-    return Set.of(keys.left, keys.right);
-  }
-
   public double angle() {
     return angle;
   }
 
   public List<Missile> missiles() {
     return Collections.unmodifiableList(missiles);
+  }
+
+
+  @Override
+  public List<Key> controls() {
+	return List.of(keys.left, keys.right);
   }
   
 }
