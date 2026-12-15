@@ -7,7 +7,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Random;
-import java.util.Set;
 
 import com.github.forax.zen.KeyboardEvent.Key;
 
@@ -251,8 +250,8 @@ public final class Avoid implements Game {
    * {@inheritDoc}
    */
   @Override
-  public Set<Key> keysUsed() {
-  	return Set.of(keys.up, keys.down);
+  public List<Key> controls() {
+  	return List.of(keys.up, keys.down);
   }
   
   /**

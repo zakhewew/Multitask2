@@ -1,7 +1,7 @@
 package multitask2.model.games;
 
+import java.util.List;
 import java.util.Objects;
-import java.util.Set;
 import java.util.concurrent.ThreadLocalRandom;
 
 import com.github.forax.zen.KeyboardEvent.Key;
@@ -172,8 +172,8 @@ public final class Balance implements Game {
    * {@inheritDoc}
    */
   @Override
-  public Set<Key> keysUsed() {
-  	return Set.of(keys.left, keys.right);
+  public List<Key> controls() {
+  	return List.of(keys.left, keys.right);
   }
 
   /**

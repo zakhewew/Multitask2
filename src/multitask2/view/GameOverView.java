@@ -1,7 +1,6 @@
 package multitask2.view;
 
 import java.awt.Color;
-import java.awt.Font;
 import java.awt.Graphics2D;
 import java.awt.Rectangle;
 import java.util.List;
@@ -89,9 +88,8 @@ public final class GameOverView {
     	graphics.fill(rect);
     	graphics.setColor(Color.WHITE);
     	graphics.draw(rect);
-    	centerText(graphics, button.label(), rect, Color.BLACK);
+    	ViewUtils.centerText(graphics, button.label(), rect, Color.BLACK, 0.35f);
   	}
-  	
   }
   
   /**
@@ -105,27 +103,8 @@ public final class GameOverView {
   private void drawGameOver(Graphics2D graphics, int selectedIndex, double score) {
     graphics.setColor(GeneralView.BACKGROUND);
     graphics.fillRect(0, 0, width, height);
-    centerText(graphics, "GAME OVER", new Rectangle(0, 0, width, TITLE_HEIGHT*3), Color.RED);
-    centerText(graphics, String.format("Score : %.0f", score), new Rectangle(0, TITLE_HEIGHT * 2, width, SCORE_HEIGHT*2), Color.WHITE);
+    ViewUtils.centerText(graphics, "GAME OVER", new Rectangle(0, 0, width, TITLE_HEIGHT*3), Color.RED, 0.35f);
+    ViewUtils.centerText(graphics, String.format("Score : %.0f", score), new Rectangle(0, TITLE_HEIGHT * 2, width, SCORE_HEIGHT*2), Color.WHITE, 0.35f);
     drawButtons(graphics, selectedIndex);
-  }
-  
-  /**
-   * Dessine un texte centré horizontalement et verticalement dans un rectangle,
-   * avec une taille de police proportionnelle à la hauteur de celui-ci.
-   *
-   * @param graphics surface graphique utilisée pour le dessin
-   * @param text     texte à afficher
-   * @param bounds   rectangle dans lequel centrer le texte
-   * @param color    couleur utilisée pour dessiner le texte
-   */
-  private static void centerText(Graphics2D graphics, String text, Rectangle bounds, Color color) {
-  	var fontSize = bounds.height * 0.35f;
-  	graphics.setFont(graphics.getFont().deriveFont(Font.BOLD, fontSize));
-    var fm = graphics.getFontMetrics();
-    var x = bounds.x + (bounds.width - fm.stringWidth(text)) / 2;
-    var y = bounds.y + (bounds.height - fm.getHeight()) / 2 + fm.getAscent();
-    graphics.setColor(color);
-    graphics.drawString(text, x, y);
   }
 }

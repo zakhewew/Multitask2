@@ -1,6 +1,7 @@
 package multitask2.view;
 
 import com.github.forax.zen.ApplicationContext;
+import com.github.forax.zen.KeyboardEvent.Key;
 
 import multitask2.model.Model;
 import multitask2.model.Slot;
@@ -14,8 +15,9 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Vue générale de la partie : dessine l'arrière-plan, le temps écoulé et une
- * grille contenant les vues de chaque mini-jeu.
+ * Vue générale de la partie : dessine les mini-jeux actifs sur tout l'espace
+ * disponible ainsi que le bandeau supérieur contenant le score et les boutons
+ * d'interface.
  */
 public final class GeneralView implements View {
 
@@ -45,6 +47,8 @@ public final class GeneralView implements View {
   private final int height;
   /** Liste non modifiable des boutons affichés dans le bandeau. */
   private final List<Button> buttons;
+  /** Indique si les touches de contrôle doivent être affichées sur chaque mini-jeu. */
+  private boolean showControls;
 
   /**
    * Crée la vue et mémorise les dimensions de l'écran courant.
@@ -62,6 +66,7 @@ public final class GeneralView implements View {
     this.height = screen.height();
     this.buttons = Button.alignedButtonsRight(
     		List.of("Controls"), screen.width()/10, HUD_HEIGHT, SPACE, screen.width(), HUD_HEIGHT);
+    this.showControls = false;
     super();
   }
 
@@ -139,7 +144,8 @@ public final class GeneralView implements View {
 
   /**
    * Délègue le rendu d'un mini-jeu actif à sa vue spécialisée dans sa zone
-   * dédiée, puis trace une fine bordure de séparation.
+   * dédiée, affiche ses touches si l'option est activée, puis trace une fine
+   * bordure de séparation.
    *
    * @param graphics surface graphique de l'image en cours
    * @param slot     emplacement actif contenant le mini-jeu
@@ -148,42 +154,83 @@ public final class GeneralView implements View {
   private void drawSlot(Graphics2D graphics, Slot slot, Rectangle bounds) {
     graphics.setClip(bounds); // setClip limite la zone de dessin au rectangle 'bounds'
     viewers.view(slot.game()).render(graphics, bounds);
+    if (showControls) {
+      drawControls(graphics, slot.game().controls(), bounds);
+    }
     // On retire la limite pour pouvoir redessiner partout (le prochain jeu et le bandeau)
-    graphics.setClip(null); 
+    graphics.setClip(null);
 
     graphics.setColor(SEPARATOR_COLOR);
     graphics.setStroke(new BasicStroke(1));
     graphics.drawRect(bounds.x, bounds.y, bounds.width, bounds.height);
   }
   
+  /**
+   * Dessine les pastilles des touches de contrôle dans le coin supérieur
+   * gauche de la zone d'un mini-jeu.
+   *
+   * @param graphics surface graphique de l'image en cours
+   * @param controls liste ordonnée des touches utilisées par le mini-jeu
+   * @param bounds   rectangle attribué au mini-jeu
+   */
+  private static void drawControls(Graphics2D graphics, List<Key> controls, Rectangle bounds) {
+    var margin = 8;
+    var gap = 4;
+    var boxHeight = 24;
+    var heightRatio = 0.55f;
+
+    graphics.setFont(graphics.getFont().deriveFont(Font.BOLD, boxHeight * heightRatio));
+    var fm = graphics.getFontMetrics();
+
+    var x = bounds.x + margin;
+    var y = bounds.y + margin;
+
+    for (var key : controls) {
+      var label = ViewUtils.keyLabel(key);
+      var boxWidth = Math.max(boxHeight, fm.stringWidth(label) + 12);
+      var rect = new Rectangle(x, y, boxWidth, boxHeight);
+
+      graphics.setColor(new Color(255, 255, 255, 210));
+      graphics.fill(rect);
+      graphics.setColor(new Color(180, 180, 190));
+      graphics.setStroke(new BasicStroke(1));
+      graphics.draw(rect);
+
+      ViewUtils.centerText(graphics, label, rect, new Color(40, 40, 45), heightRatio);
+      x += boxWidth + gap;
+    }
+  }
+  
+  /**
+   * Dessine l'ensemble des boutons du bandeau supérieur avec leur libellé
+   * centré.
+   *
+   * @param graphics surface graphique de l'image en cours
+   */
   private void drawButtons(Graphics2D graphics) { 
-  	for(int i = 0 ; i < buttons.size() ; i++) {
-  		var button = buttons.get(i);
+  	for(var button : buttons) {
   		var rect = button.rectangle();
   		graphics.setColor(Color.BLACK);
     	graphics.fill(rect);
     	graphics.draw(rect);
-    	centerText(graphics, button.label(), rect, Color.WHITE);
+    	ViewUtils.centerText(graphics, button.label(), rect, Color.WHITE, 0.35f);
   	}
   }
   
   /**
-   * Dessine un texte centré horizontalement et verticalement dans un rectangle,
-   * avec une taille de police proportionnelle à la hauteur de celui-ci.
+   * Traite un clic de souris sur le bandeau supérieur et bascule l'affichage
+   * des touches si le bouton {@code Controls} est touché.
    *
-   * @param graphics surface graphique utilisée pour le dessin
-   * @param text     texte à afficher
-   * @param bounds   rectangle dans lequel centrer le texte
-   * @param color    couleur utilisée pour dessiner le texte
+   * @param x abscisse du clic, en pixels
+   * @param y ordonnée du clic, en pixels
    */
-  private static void centerText(Graphics2D graphics, String text, Rectangle bounds, Color color) {
-  	var fontSize = bounds.height * 0.35f;
-  	graphics.setFont(graphics.getFont().deriveFont(Font.BOLD, fontSize));
-    var fm = graphics.getFontMetrics();
-    var x = bounds.x + (bounds.width - fm.stringWidth(text)) / 2;
-    var y = bounds.y + (bounds.height - fm.getHeight()) / 2 + fm.getAscent();
-    graphics.setColor(color);
-    graphics.drawString(text, x, y);
+  @Override
+  public void handleClick(int x, int y) {
+    for (var button : buttons) {
+      if (button.contains(x, y) && button.label().equals("Controls")) {
+        showControls = !showControls;
+      }
+    }
   }
   
 }

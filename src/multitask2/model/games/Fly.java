@@ -5,7 +5,6 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 import java.util.Random;
-import java.util.Set;
 
 import com.github.forax.zen.KeyboardEvent.Key;
 
@@ -37,6 +36,8 @@ public final class Fly implements Game {
   public static final double RECTANGLE_HEIGHT = 18;
   /** Vitesse de déplacement vertical du joueur, en unités par seconde. */
   private static final double PLAYER_SPEED = 28;
+  /** Accélération gravitationnelle de base utilisée par la simulation. */
+  private static final double GRAVITY = 35;
   /** Abscisse fixe du centre du joueur, en unités du modèle. */
   public static final double PLAYER_X = 8;
   /** Demi-hauteur de la zone de collision du joueur, en unités du modèle. */
@@ -186,7 +187,12 @@ public final class Fly implements Game {
    */
   private void readInput(double dt, Input input) {
   	var dy = input.isKeyDown(keys.up) ? -1 : 1;
-  	playerY = Math.clamp(playerY + dy * PLAYER_SPEED * dt, PLAYER_HALF_HEIGHT, HEIGHT - PLAYER_HALF_HEIGHT);  	
+  	if (dy == 1) {
+  		playerY = Math.clamp(playerY + dy * GRAVITY * dt, PLAYER_HALF_HEIGHT, HEIGHT - PLAYER_HALF_HEIGHT);  
+  	}
+  	else {
+  		playerY = Math.clamp(playerY + dy * PLAYER_SPEED * dt, PLAYER_HALF_HEIGHT, HEIGHT - PLAYER_HALF_HEIGHT);  	
+  	}
   }
   
   /**
@@ -238,8 +244,8 @@ public final class Fly implements Game {
    * {@inheritDoc}
    */
   @Override
-  public Set<Key> keysUsed() {
-  	return Set.of(keys.up);
+  public List<Key> controls() {
+  	return List.of(keys.up);
   }
   
   /**
