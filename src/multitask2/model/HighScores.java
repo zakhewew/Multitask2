@@ -21,7 +21,6 @@ public final class HighScores {
   /** Score minimal requis dans le mode précédent pour débloquer le suivant. */
   private static final int UNLOCK_SCORE = 50;
 
-  /** Chemin du fichier utilisé pour sauvegarder les scores. */
   private final Path path;
   /** Classements triés par ordre décroissant pour chaque mode de jeu. */
   private final Map<GameMode, List<ScoreEntry>> scores;
@@ -52,6 +51,10 @@ public final class HighScores {
         throw new IllegalArgumentException("Score cannot be negative.");
       }
     }
+    
+    private String toText(GameMode mode) {
+    	return mode.name() + ";" + name + ";" + score;
+    }
   }
 
   /**
@@ -59,12 +62,68 @@ public final class HighScores {
    *
    * @param path chemin du fichier de sauvegarde
    */
-  private HighScores(Path path) {
+  public HighScores(Path path) {
     this.path = Objects.requireNonNull(path);
     this.scores = new EnumMap<>(GameMode.class);
-    for (var mode : GameMode.values()) {
-      scores.put(mode, new ArrayList<>());
+  }
+  
+  private void addFromText(String text) {
+  	Objects.requireNonNull(text);
+  	
+  	var infos = text.split(";", -1);
+  	if (infos.length != 3) {
+      return;
     }
+  	
+  	try {
+      var mode = GameMode.valueOf(infos[0]);
+      var score = Integer.parseInt(infos[2]);
+      add(mode, new ScoreEntry(infos[1], score));
+    } catch (IllegalArgumentException _) {
+      // Ligne invalide ignorée
+    }
+  }
+  
+  public void save(Path path) throws IOException {
+  	Objects.requireNonNull(path);
+  	
+  	try (var writer =  Files.newBufferedWriter(path)) {
+  		for (var entry: scores.entrySet()) {
+  			for (var score: entry.getValue()) {
+  				writer.write(score.toText(entry.getKey()));
+  				writer.newLine();
+  			}
+  		}
+  	}
+  }
+  
+  public void load(Path path) throws IOException {
+  	Objects.requireNonNull(path);
+  	scores.clear();
+  	if (Files.notExists(path)) {
+  		return;
+  	}
+  	
+  	try (var reader = Files.newBufferedReader(path)) {
+  		String line;
+  		while ((line = reader.readLine()) != null) {
+  			addFromText(line);
+  		}
+  	}
+  }
+  
+  public void add(GameMode mode, ScoreEntry score) {
+  	Objects.requireNonNull(mode);
+  	Objects.requireNonNull(score);
+  	
+  	var list = scores.computeIfAbsent(mode, _ -> new ArrayList<>());
+  	list.add(score);
+  	// On trie par ordre décroissant
+  	list.sort(Comparator.comparingInt(ScoreEntry::score).reversed());
+  	// S'il y a plus de 5 scores, on enlève le dernier
+  	if (list.size() > MAX_SCORES) {
+  		list.removeLast();
+  	}
   }
   
   
