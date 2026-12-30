@@ -10,6 +10,8 @@ import com.github.forax.zen.KeyboardEvent.Key;
 
 import multitask2.controller.Input;
 import multitask2.model.Game;
+import multitask2.model.GameMode;
+import multitask2.model.HighScores;
 import multitask2.model.Model;
 import multitask2.model.games.Avoid;
 import multitask2.model.games.Balance;
@@ -24,15 +26,18 @@ import multitask2.view.games.AvoidView;
 import multitask2.view.games.BalanceView;
 import multitask2.view.games.CircleView;
 import multitask2.view.games.FlyView;
-import multitask2.view.games.TouchView;
 import multitask2.view.games.GameView;
 import multitask2.view.games.JumpView;
+import multitask2.view.games.TouchView;
 
 /**
  * Écran représentant une partie en cours : coordonne la mise à jour du modèle
  * des mini-jeux et le rendu de la vue générale associée.
  */
 public final class GameScreen implements Screen {
+	
+	/** Gestionnaire des meilleurs scores transmis à l'écran de fin de partie. */
+	private final HighScores highScores;
 	
 	/** Modèle contenant l'état des mini-jeux de la partie. */
 	private final Model model;
@@ -43,18 +48,23 @@ public final class GameScreen implements Screen {
 	/** Contexte graphique de l'application. */
   private final ApplicationContext context;
 	
-	/**
-   * Crée un écran de jeu associant un modèle, une vue et un contexte graphique.
+  /**
+   * Crée un écran de jeu associant un modèle, une vue, un contexte graphique et
+   * le gestionnaire des meilleurs scores.
    *
-   * @param model   modèle de la partie à faire évoluer
-   * @param view    vue chargée du rendu de la partie
-   * @param context contexte graphique de l'application
+   * @param model      modèle de la partie à faire évoluer
+   * @param view       vue chargée du rendu de la partie
+   * @param context    contexte graphique de l'application
+   * @param highScores gestionnaire des meilleurs scores de l'application
    * @throws NullPointerException si l'un des arguments est {@code null}
    */
-	public GameScreen(Model model, View view, ApplicationContext context) {
+	public GameScreen(Model model, View view, ApplicationContext context, HighScores highScores) {
+		Objects.requireNonNull(highScores);
+		
 		this.model = Objects.requireNonNull(model);
 		this.view = Objects.requireNonNull(view);
 		this.context = Objects.requireNonNull(context);
+		this.highScores = highScores;
 	}
 	
 	/**
@@ -75,7 +85,7 @@ public final class GameScreen implements Screen {
 			return this;
 		}
 		
-		return GameOverScreen.create(context, model.time());
+		return GameOverScreen.create(context, model.time(), highScores);
 	}
 	
 	/**
@@ -87,15 +97,17 @@ public final class GameScreen implements Screen {
 	}
 	
 	/**
-   * Construit et initialise une nouvelle partie prête à être lancée avec les
-   * mini-jeux configurés et leurs vues associées.
-   *
-   * @param context contexte graphique fourni par la bibliothèque Zen
-   * @return une nouvelle instance de {@link GameScreen}
-   * @throws NullPointerException si {@code context} est {@code null}
-   */
-	public static GameScreen create(ApplicationContext context) {
+	 * Construit et initialise une nouvelle partie prête à être lancée avec les
+	 * mini-jeux configurés et leurs vues associées.
+	 *
+	 * @param context    contexte graphique fourni par la bibliothèque Zen
+	 * @param highScores gestionnaire des meilleurs scores de l'application
+	 * @return une nouvelle instance de {@link GameScreen}
+	 * @throws NullPointerException si l'un des arguments est {@code null}
+	 */
+	public static GameScreen create(ApplicationContext context, HighScores highScores) {
 		Objects.requireNonNull(context);
+		Objects.requireNonNull(highScores);
 		
 		var model = new Model();
     var viewers = new Viewers();
@@ -110,7 +122,7 @@ public final class GameScreen implements Screen {
 
     var view = new GeneralView(context, viewers);
 
-    return new GameScreen(model, view, context);
+    return new GameScreen(model, view, context, highScores);
   }
 	
 	/**
