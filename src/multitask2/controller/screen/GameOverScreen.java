@@ -22,7 +22,7 @@ public final class GameOverScreen implements Screen {
 	
 	/** Indice du bouton actuellement sélectionné sur l'écran de fin de partie. */
   private int selectedIndex; // 0 par défaut
-	
+  
 	/** Vue chargée d'afficher l'écran de fin de partie et ses boutons. */
 	private final GameOverView view;
 	

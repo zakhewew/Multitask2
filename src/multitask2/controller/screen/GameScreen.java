@@ -10,7 +10,6 @@ import com.github.forax.zen.KeyboardEvent.Key;
 
 import multitask2.controller.Input;
 import multitask2.model.Game;
-import multitask2.model.GameMode;
 import multitask2.model.HighScores;
 import multitask2.model.Model;
 import multitask2.model.games.Avoid;
@@ -118,7 +117,7 @@ public final class GameScreen implements Screen {
     addGame(model, viewers, new Touch(new Touch.Keys(Key.Z, Key.S, Key.Q, Key.D)), 20, TouchView::new, keysUsed);
     addGame(model, viewers, new Fly(new Fly.Keys(Key.SPACE)), 30, FlyView::new, keysUsed);
     addGame(model, viewers, new Jump(new Jump.Keys(Key.SHIFT)), 40, JumpView::new, keysUsed);
-    addGame(model, viewers, new Circle(new Circle.Keys(Key.A, Key.E)), 50, CircleView::new, keysUsed);
+    addGame(model, viewers, new Circle(new Circle.Keys(Key.A, Key.E)), 0, CircleView::new, keysUsed);
 
     var view = new GeneralView(context, viewers);
 
