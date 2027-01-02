@@ -54,7 +54,7 @@ public final class MenuScreen implements Screen {
 	 */
 	private Screen activate(int index) {
 		return switch (index) {
-		case 0 -> GameScreen.create(context, highScores); // Jouer
+		case 0 -> ModeScreen.create(context, highScores); // Jouer
 		case 1 -> null; // Quitter
 		default -> this;
 		};
